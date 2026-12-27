@@ -8,7 +8,6 @@ import { record } from "./cards/record.js";
 import { wave } from "./cards/wave.js";
 import { wheel } from "./cards/wheel.js";
 import { canFilm, film } from "./film.js";
-import { isPaused } from "./motion.js";
 
 const $ = (selector) => document.querySelector(selector);
 const DESIGNS = { wheel, digits, map, wave, poster, distance, record, dots };
@@ -54,7 +53,7 @@ function show() {
     button.setAttribute("aria-pressed", choice[pick] === value);
   }
   state();
-  if (choice.kind === "still" || isPaused()) return drawCard();
+  if (choice.kind === "still") return drawCard();
   const start = performance.now();
   const step = (now) => {
     drawCard(Math.max(0, (now - start) / 1000) % (END + 1));

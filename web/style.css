@@ -68,12 +68,6 @@ p {
   font-family: inherit;
   cursor: pointer;
 }
-.langs #pause {
-  margin-right: auto;
-  margin-left: calc(var(--side) - 1rem);
-  padding: 0;
-  font-weight: 500;
-}
 .langs [aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 3px;

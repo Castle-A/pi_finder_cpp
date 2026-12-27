@@ -1,4 +1,4 @@
-import { isPaused, whenLost } from "./motion.js";
+import { whenLost } from "./motion.js";
 
 const START = "3,14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196";
 const ease = (t) => 1 - (1 - t) ** 4;
@@ -48,16 +48,11 @@ export class Dial {
     const here = Math.round(this.centre);
     const seen = this.tape.slice(Math.max(0, here - 20), here + 20);
     const from = Math.min(here, 20);
-    const way = isPaused() ? "" : START.slice(12, 100);
+    const way = START.slice(12, 100);
     const lead = seen + way + before;
     this.tape = lead + digits + after;
     this.mark = [lead.length, lead.length + digits.length];
     const to = lead.length + (digits.length - 1) / 2;
-    if (isPaused()) {
-      this.centre = to;
-      this.draw();
-      return Promise.resolve();
-    }
     return new Promise((done) => {
       const start = performance.now();
       const step = (now) => {

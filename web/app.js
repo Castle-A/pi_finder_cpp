@@ -7,7 +7,7 @@ import { EXTRAS } from "./extras.js";
 import { writeHistory } from "./history.js";
 import "./install.js";
 import { listen, silence } from "./listen.js";
-import { isPaused, lottie, setPaused } from "./motion.js";
+import { lottie } from "./motion.js";
 import { showSearch, startCalendar, startRace } from "./program.js";
 import { openShare } from "./share.js";
 import { writeSteps } from "./steps.js";
@@ -48,7 +48,6 @@ function write() {
   $("#date").placeholder = t.datePlaceholder;
   writeHistory($("#stations"), t, number);
   writeSteps(t, number);
-  $("#pause").textContent = isPaused() ? t.play : t.pause;
   $("#formula").setAttribute("aria-label", t.formulaLabel);
   $("#ode").replaceChildren(...t.ode.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
   for (const cell of document.querySelectorAll("[data-n]")) cell.textContent = number(Number(cell.dataset.n));
@@ -136,7 +135,7 @@ $("#date-form").addEventListener("submit", async (event) => {
     ]);
     // on a phone the buttons would stay below the edge of the screen
     const { bottom } = $("#date-more").getBoundingClientRect();
-    if (bottom > innerHeight) scrollBy({ top: bottom - innerHeight + 16, behavior: isPaused() ? "instant" : "smooth" });
+    if (bottom > innerHeight) scrollBy({ top: bottom - innerHeight + 16, behavior: "smooth" });
   } catch {
     if (turn === latest) show("date", () => [say("offline")]);
   }
@@ -176,11 +175,6 @@ $("#other-form").addEventListener("submit", (event) => {
   worker.onerror = () => show("other", () => [say("failed")]);
   show("other", () => [say("computing")]);
   worker.postMessage(digits);
-});
-
-$("#pause").addEventListener("click", () => {
-  setPaused(!isPaused());
-  $("#pause").textContent = STORY[lang][isPaused() ? "play" : "pause"];
 });
 
 write();

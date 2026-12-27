@@ -58,8 +58,6 @@ export const STORY = {
     gapDigits: "{digits} Ziffern",
     gapLength: "So weit liegen die beiden Tage in π auseinander. Bei einem Zentimeter pro Ziffer sind das {distance}.",
     gapDays: "Im Kalender trennt sie nur: {days}.",
-    pause: "Animationen anhalten",
-    play: "Animationen abspielen",
     films: "Animationen: LottieFiles",
     odeTitle: "Was noch niemand weiß",
     ode: [
@@ -127,8 +125,6 @@ export const STORY = {
     gapDigits: "{digits} digits",
     gapLength: "That is how far apart the two days are in π. At one centimetre per digit, it makes {distance}.",
     gapDays: "On the calendar, all that separates them is {days}.",
-    pause: "Pause animations",
-    play: "Play animations",
     films: "Animations: LottieFiles",
     odeTitle: "What nobody knows yet",
     ode: [
@@ -196,8 +192,6 @@ export const STORY = {
     gapDigits: "{digits} chiffres",
     gapLength: "C’est la distance entre ces deux jours dans π. À un centimètre par chiffre, cela fait {distance}.",
     gapDays: "Dans le calendrier, ils ne sont séparés que de {days}.",
-    pause: "Arrêter les animations",
-    play: "Lancer les animations",
     films: "Animations : LottieFiles",
     odeTitle: "Ce que personne ne sait encore",
     ode: [

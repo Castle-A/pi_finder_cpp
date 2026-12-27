@@ -1,5 +1,3 @@
-import { isPaused } from "../motion.js";
-
 const CLOSEST = 40;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -57,7 +55,6 @@ export function explore(canvas, { left, top, size, changed, pointed, picked }) {
   }
   function glide(zoom, x, y) {
     cancelAnimationFrame(frame);
-    if (isPaused()) return put(zoom, x, y);
     const from = { ...view }, start = performance.now();
     const step = (now) => {
       const t = ease(Math.min(1, (now - start) / 1100));

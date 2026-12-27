@@ -61,7 +61,7 @@ export function race(canvas, { labels, number }) {
         pen.fillText(track.text[n], x + cellX / 2, y + cellY / 2 + 1);
       }
     });
-  }, { still: () => 60 });
+  });
   return {
     /** Starts with "pi" or "nines". Returns how many comparisons each search needs. */
     start(name) {

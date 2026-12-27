@@ -62,7 +62,7 @@ export function search(canvas, line) {
       pen.fillText(run.border[i], middle, row + cell * 0.95);
     }
     line(done ? 2 : step.kind === "fall" ? 0 : 1);
-  }, { still: () => (run ? run.end - 0.5 : 0) });
+  });
   return {
     /** Shows how `digits` is found; `before` and `after` are its neighbours in π. */
     play(digits, before, after) {
