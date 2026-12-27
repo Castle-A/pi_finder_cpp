@@ -1,6 +1,5 @@
 import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
 import { written } from "./days.js";
-import { crowdOf, roundedPosition } from "./secret.js";
 import { readLink, writeLink } from "./link.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -11,57 +10,45 @@ const $ = (selector) => document.querySelector(selector);
  */
 export function startDuo({ say, number, distance, language, list, share }) {
   const window = $("#duo"), input = $("#duo-date");
-  /** One or two of { day, hidden }: hidden means that only the rounded position is shown and sent. */
+  /** One or two days, as entries of listDays(). */
   let people = [];
-  let mine = 0; // which of them sits in front of this screen, -1 for a result that came back
+  let guest = false; // the first day came with a link, and the own one is still missing
 
-  const name = ({ day, hidden }) => (hidden ? say("duoSecret") : written(day));
-  const place = ({ day, hidden }) => (hidden ? roundedPosition(day.position) : day.position);
-  let days = [];
+  const told = (day) => say("duoPlace", { date: written(day), position: number(day.position) });
   const paragraph = (text) => Object.assign(document.createElement("p"), { textContent: text });
 
   function write(problem = "") {
     const both = people.length === 2;
-    const guest = !both && mine === 1;
     const [a, b] = people;
-    const gap = both && Math.abs(place(a) - place(b));
-    const secret = people.some(({ hidden }) => hidden);
+    const gap = both && Math.abs(a.position - b.position);
     $("#duo-title").textContent = say(both ? "duoResult" : guest ? "invited" : "duoTitle");
     $("#duo-steps").hidden = both || guest;
     const lines = both
       ? [
-          gap ? say(secret ? "gapAbout" : "gapDigits", { digits: number(gap) }) : say(secret ? "gapNear" : "gapSame"),
+          gap ? say("gapDigits", { digits: number(gap) }) : say("gapSame"),
           ...(gap ? [say("cardPairLine", { distance: distance(gap) })] : []),
-          ...people.map((one) => say("duoPlace", { date: name(one), position: number(place(one)) })),
+          ...people.map(told),
         ]
       : guest
-        ? [say(a.hidden ? "duoSentSecret" : "duoSent", { date: name(a), position: number(place(a)) })]
-        : [say("duoPlace", { date: name(a), position: number(place(a)) })];
+        ? [say("duoSent", { date: written(a), position: number(a.position) })]
+        : [told(a)];
     $("#duo-said").replaceChildren(...lines.map(paragraph));
     $("#duo-said").classList.toggle("result-of-two", both);
     $("#duo-form").hidden = both;
     $("#duo-label").textContent = say(guest ? "duoYours" : "duoHere");
-    $("#duo-switch").hidden = !people[mine];
-    $("#duo-switch").setAttribute("aria-pressed", !people[mine]?.hidden);
     $("#duo-send").hidden = guest;
     $("#duo-send").textContent = say(both ? "duoReply" : "duoSend");
     $("#duo-picture").hidden = !gap;
-    $("#duo-note").textContent = problem || (people[mine]?.hidden ? say("crowd", { count: number(crowdOf(days, people[mine].day.position)) }) : people[mine] && !guest ? say("duoInside") : "");
+    $("#duo-note").textContent = problem || (guest ? "" : say("duoInside"));
   }
 
-  async function open(who, me) {
-    days = await list();
-    [people, mine] = [who, me];
+  function open(who, invited = false) {
+    [people, guest] = [who, invited];
     input.value = "";
     input.setAttribute("aria-invalid", false);
     write();
     if (!window.open) window.showModal();
   }
-
-  $("#duo-switch").addEventListener("click", () => {
-    people[mine].hidden = !people[mine].hidden;
-    write();
-  });
 
   input.addEventListener("input", (event) => {
     if (!event.inputType?.startsWith("delete")) input.value = withDots(input.value);
@@ -76,13 +63,14 @@ export function startDuo({ say, number, distance, language, list, share }) {
     const day = (await list()).find((one) => one.date.getTime() === time);
     if (!day.position) return write(say("gapMissing", { date: written(day) }));
     input.blur();
-    people = [people[0], { day, hidden: false }];
+    people = [people[0], day];
+    guest = false;
     write();
   });
 
   $("#duo-send").addEventListener("click", async () => {
     const url = new URL(`?lang=${language()}${writeLink(people)}`, location.href).href;
-    const text = people.length === 2 ? say("duoReplyText", { digits: number(Math.abs(place(people[0]) - place(people[1]))) }) : say("inviteText");
+    const text = people.length === 2 ? say("duoReplyText", { digits: number(Math.abs(people[0].position - people[1].position)) }) : say("inviteText");
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);
@@ -93,8 +81,7 @@ export function startDuo({ say, number, distance, language, list, share }) {
   });
   $("#duo-picture").addEventListener("click", () => {
     window.close();
-    const secret = people.some(({ hidden }) => hidden);
-    share(people.map((one) => (secret ? { position: place(one) } : one.day)), secret);
+    share(people);
   });
 
   $("#duo-close").addEventListener("click", () => window.close());
@@ -107,11 +94,11 @@ export function startDuo({ say, number, distance, language, list, share }) {
   async function arrive() {
     if (!location.hash.startsWith("#duo=")) return;
     const who = readLink(location.hash, await list().catch(() => []));
-    if (who.length) open(who, who.length === 2 ? -1 : 1);
+    if (who.length) open(who, who.length === 1);
   }
   addEventListener("hashchange", arrive);
   arrive();
 
   /** Starts with the day of the visitor, as an entry of listDays(). */
-  return (day) => open([{ day, hidden: false }], 0);
+  return (day) => open([day]);
 }

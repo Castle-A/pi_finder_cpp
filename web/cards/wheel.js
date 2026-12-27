@@ -3,7 +3,7 @@ import { PI } from "../series.js";
 import { CAUGHT, SLOW } from "../wave.js";
 
 /** The disc from the top of the page: the date stands on the rim between its real neighbours. */
-export function wheel(pen, format, { title, place, value, number, line, before, rim: digits, after, beats }, colour, seconds) {
+export function wheel(pen, format, { title, place, value, number, line, before, digits, after, beats }, colour, seconds) {
   const { width, body } = format, tall = body > 1080;
   ground(pen, width, colour.paper);
   pen.fillStyle = colour.ink;

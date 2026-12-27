@@ -1,7 +1,5 @@
 import { longForm } from "./dates.js";
 import { listDays, written } from "./days.js";
-import { crowdOf, roundedPosition } from "./secret.js";
-import { PI } from "./series.js";
 import { beatsOf, SPEED } from "./wave.js";
 
 const find = (days, { day, month, year }) => {
@@ -18,72 +16,52 @@ function time(position) {
   return minutes < 60 ? `${minutes} min ${seconds % 60} s` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-/** The same picture without the date: only the rounded position, which many days share. Nothing in it leads back to the day. */
-function secretCard(days, position, { say, number, distance }) {
-  const value = roundedPosition(position), digits = String(value);
-  return {
-    designs: ["wheel", "map", "poster", "wave"],
-    title: say("cardTitle"),
-    place: say("cardRounded"),
-    note: say("crowd", { count: number(crowdOf(days, position)) }),
-    value,
-    number,
-    line: say("cardLine", { distance: distance(value) }),
-    // the disc simply shows π, and the wave is made of the number that is written anyway
-    before: PI.slice(160, 180),
-    after: PI.slice(180, 200),
-    rim: "",
-    digits,
-    sound: digits,
-    beats: beatsOf({ digits }),
-    waveText: say("cardWave"),
-    time,
-    days,
-    marks: [],
-  };
-}
-
 /** What the pictures say about one birthday. `hit` is its entry in the table, or null if it is missing. */
-export function birthdayCard(buffer, date, hit, words) {
-  const { say, number, distance, point } = words;
+export function birthdayCard(buffer, date, hit, { say, number, distance, point }) {
   const days = listDays(buffer);
   const marks = [find(days, date)];
   const digits = longForm(date);
   if (!hit) return { designs: ["map", "poster"], title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
   return {
-    designs: ["wheel", "digits", "map", "poster", "wave"],
+    designs: ["wheel", "digits", "map", "wave", "poster", "distance", "record", "dots"],
     title: say("cardTitle"),
     place: say("cardPlace"),
     value: hit.position,
     number,
     line: say("cardLine", { distance: distance(hit.position) }),
+    far: say("cardFar"),
+    length: distance,
+    position: say("cardAt", { position: number(hit.position) }),
+    dotText: say("cardDot"),
     later: (n) => (n > 0 ? say("cardLater", { n: number(n) }) : ""),
     point,
     digits,
-    rim: digits,
-    ...hit,
+    before: hit.before,
+    after: hit.after,
     sound: digits,
     beats: beatsOf({ ...hit, digits }),
     waveText: say("cardWave"),
     time,
     days,
     marks,
-    secret: secretCard(days, hit.position, words),
   };
 }
 
-/** What they say about two days, as entries of listDays(). Their sound is one date after the other. If one of them is `secret`, no date appears. */
-export function pairCard(buffer, [a, b], { say, number, distance }, secret = false) {
+/** What they say about two days, as entries of listDays(). Their sound is one date after the other. */
+export function pairCard(buffer, [a, b], { say, number, distance }) {
   const gap = Math.abs(a.position - b.position);
   return {
-    designs: ["map", "poster"],
+    designs: ["map", "poster", "distance"],
     title: say("cardPair"),
-    place: say(secret ? "cardApartRounded" : "cardApart"),
+    place: say("cardApart"),
     value: gap,
     number,
     line: say("cardPairLine", { distance: distance(gap) }),
-    sound: secret ? String(gap) : (written(a) + written(b)).replaceAll(".", ""),
+    far: say("cardPairFar"),
+    length: distance,
+    position: say("cardPairAt", { digits: number(gap) }),
+    sound: (written(a) + written(b)).replaceAll(".", ""),
     days: listDays(buffer),
-    marks: secret ? [] : [a, b],
+    marks: [a, b],
   };
 }

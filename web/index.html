@@ -211,24 +211,35 @@
           <h2 id="share-title" data-t="shareTitle"></h2>
           <button type="button" class="shut" id="card-close"><span aria-hidden="true">×</span><span class="unseen" data-t="close"></span></button>
         </div>
-        <div class="preview">
-          <canvas id="card" role="img" aria-labelledby="share-title"></canvas>
-          <video id="card-film" controls loop playsinline hidden></video>
+        <div class="stage">
+          <div class="preview">
+            <canvas id="card" role="img" aria-labelledby="share-title"></canvas>
+            <video id="card-film" controls loop playsinline hidden></video>
+          </div>
+          <div class="designs">
+            <div class="group" role="group" aria-labelledby="t-withDates">
+              <span id="t-withDates" data-t="withDates"></span>
+              <button type="button" data-pick="design" data-value="wheel"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="wheel"></span></button>
+              <button type="button" data-pick="design" data-value="digits"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="digits"></span></button>
+              <button type="button" data-pick="design" data-value="map"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="map"></span></button>
+              <button type="button" data-pick="design" data-value="wave"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="wave"></span></button>
+            </div>
+            <div class="group" role="group" aria-labelledby="t-noDates">
+              <span id="t-noDates" data-t="noDates"></span>
+              <button type="button" data-pick="design" data-value="poster"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="poster"></span></button>
+              <button type="button" data-pick="design" data-value="distance"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="distance"></span></button>
+              <button type="button" data-pick="design" data-value="record"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="record"></span></button>
+              <button type="button" data-pick="design" data-value="dots"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="dots"></span></button>
+            </div>
+          </div>
         </div>
         <div class="picks">
-          <div class="designs" role="group" aria-labelledby="t-designs">
-            <span class="unseen" id="t-designs" data-t="designs"></span>
-            <button type="button" data-pick="design" data-value="wheel"><canvas aria-hidden="true"></canvas><span data-t="wheel"></span></button>
-            <button type="button" data-pick="design" data-value="digits"><canvas aria-hidden="true"></canvas><span data-t="digits"></span></button>
-            <button type="button" data-pick="design" data-value="map"><canvas aria-hidden="true"></canvas><span data-t="map"></span></button>
-            <button type="button" data-pick="design" data-value="poster"><canvas aria-hidden="true"></canvas><span data-t="poster"></span></button>
-            <button type="button" data-pick="design" data-value="wave"><canvas aria-hidden="true"></canvas><span data-t="wave"></span></button>
-          </div>
           <div class="pair">
             <div class="kinds" id="kinds" role="group" aria-labelledby="t-kinds">
               <span class="unseen" id="t-kinds" data-t="kinds"></span>
               <button type="button" data-pick="kind" data-value="still"><span data-t="still"></span></button>
               <button type="button" data-pick="kind" data-value="film"><span data-t="film"></span></button>
+              <button type="button" data-pick="kind" data-value="mute"><span data-t="mute"></span></button>
             </div>
             <div class="colours" role="group" aria-labelledby="t-colours">
               <span class="unseen" id="t-colours" data-t="colours"></span>
@@ -236,10 +247,6 @@
               <button type="button" data-pick="colour" data-value="night"><span class="unseen" data-t="night"></span></button>
               <button type="button" data-pick="colour" data-value="cherry"><span class="unseen" data-t="cherry"></span></button>
             </div>
-          </div>
-          <div class="switches">
-            <button type="button" class="switch" id="with-date" data-flip="date"><span data-t="withDate"></span></button>
-            <button type="button" class="switch" id="with-sound" data-flip="sound"><span data-t="withSound"></span></button>
           </div>
           <div class="formats" role="group" aria-labelledby="t-formats">
             <span class="unseen" id="t-formats" data-t="formats"></span>
@@ -254,7 +261,6 @@
           <button type="button" id="card-make" data-t="make" hidden></button>
           <button type="button" id="card-send" data-t="send"></button>
           <button type="button" id="card-save" data-t="save"></button>
-          <p id="card-note"></p>
         </div>
       </div>
     </dialog>
@@ -269,7 +275,6 @@
         <li data-t="duoTwo"></li>
         <li data-t="duoThree"></li>
       </ol>
-      <button type="button" class="switch" id="duo-switch"><span data-t="duoShow"></span></button>
       <div class="actions">
         <button type="button" id="duo-send"></button>
         <button type="button" id="duo-picture" data-t="pairImage"></button>

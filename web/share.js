@@ -1,15 +1,19 @@
 import { COLOURS, END, FORMATS } from "./cards/brush.js";
 import { digits } from "./cards/digits.js";
+import { distance } from "./cards/distance.js";
+import { dots } from "./cards/dots.js";
 import { map } from "./cards/map.js";
 import { poster } from "./cards/poster.js";
+import { record } from "./cards/record.js";
 import { wave } from "./cards/wave.js";
 import { wheel } from "./cards/wheel.js";
 import { canFilm, film } from "./film.js";
 import { isPaused } from "./motion.js";
 
 const $ = (selector) => document.querySelector(selector);
-const DESIGNS = { wheel, digits, map, poster, wave };
-const choice = { design: "wheel", colour: "forest", format: "story", kind: "still", date: true, sound: true };
+const DESIGNS = { wheel, digits, map, wave, poster, distance, record, dots };
+/** `kind` is still, film or mute, a film without sound. */
+const choice = { design: "wheel", colour: "forest", format: "story", kind: "still" };
 let content, say, work, ready, address, preview;
 
 function paint(canvas, name, format, scale = 1, seconds = Infinity) {
@@ -17,12 +21,9 @@ function paint(canvas, name, format, scale = 1, seconds = Infinity) {
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, 0, format.top * scale);
-  DESIGNS[name](pen, format, view(), COLOURS[choice.colour], seconds);
+  DESIGNS[name](pen, format, content, COLOURS[choice.colour], seconds);
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
-
-/** What the picture says, with the date or without it. */
-const view = () => (!choice.date && content.secret) || content;
 
 /** The finished film takes the place of the drawing, with its sound. */
 function showFilm() {
@@ -43,14 +44,11 @@ function show() {
   work?.abort();
   work = ready = undefined;
   showFilm();
-  if (!view().designs.includes(choice.design)) choice.design = view().designs[0];
-  for (const button of document.querySelectorAll("#share [data-flip]")) button.setAttribute("aria-pressed", choice[button.dataset.flip]);
-  $("#with-date").hidden = !content.secret;
-  $("#with-sound").hidden = choice.kind === "still";
+  if (!content.designs.includes(choice.design)) choice.design = content.designs[0];
   for (const button of document.querySelectorAll("#share [data-pick]")) {
     const { pick, value } = button.dataset;
     if (pick === "design") {
-      button.hidden = !view().designs.includes(value);
+      button.hidden = !content.designs.includes(value);
       if (!button.hidden) paint(button.querySelector("canvas"), value, FORMATS.square, 0.25);
     }
     button.setAttribute("aria-pressed", choice[pick] === value);
@@ -67,18 +65,17 @@ function show() {
 
 /** Which buttons there are: a film has to be made first, then it can be shared. */
 function state(text = "") {
-  const making = choice.kind === "film" && !ready;
+  const making = choice.kind !== "still" && !ready;
   $("#card-make").hidden = !making;
   $("#card-make").disabled = Boolean(work);
   $("#card-send").hidden = making || !navigator.share;
   $("#card-save").hidden = making;
-  $("#card-note").textContent = view().note ?? "";
-  $("#card-said").textContent = text || (ready ? say("filmReady") : view().note ? "" : say(`${choice.format}For`));
+  $("#card-said").textContent = text || say(ready ? "filmReady" : `${choice.format}For`);
 }
 
 const nameOf = (end) => `pi-${choice.design}-${choice.format}.${end}`;
 async function file() {
-  if (choice.kind === "film") return new File([ready], nameOf("mp4"), { type: "video/mp4" });
+  if (choice.kind !== "still") return new File([ready], nameOf("mp4"), { type: "video/mp4" });
   const blob = await new Promise((done) => $("#card").toBlob(done, "image/png"));
   return new File([blob], nameOf("png"), { type: "image/png" });
 }
@@ -101,18 +98,12 @@ for (const button of document.querySelectorAll("#share [data-pick]"))
     show();
   });
 
-for (const button of document.querySelectorAll("#share [data-flip]"))
-  button.addEventListener("click", () => {
-    choice[button.dataset.flip] = !choice[button.dataset.flip];
-    show();
-  });
-
 $("#card-make").addEventListener("click", async () => {
   const mine = (work = new AbortController());
   const { design, format } = choice;
   state(say("filmWork", { percent: 0 }));
   try {
-    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], choice.sound ? view().sound : null, {
+    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], choice.kind === "film" ? content.sound : null, {
       signal: mine.signal,
       progress: (part) => ($("#card-said").textContent = say("filmWork", { percent: Math.round(part * 100) })),
     });

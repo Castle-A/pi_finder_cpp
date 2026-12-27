@@ -186,7 +186,7 @@ $("#pause").addEventListener("click", () => {
 write();
 writeRace = startRace(words);
 const table = () => load().then(([long]) => long);
-const sharePair = async (days, secret) => openShare(pairCard(await table(), days, words, secret), words);
+const sharePair = async (days) => openShare(pairCard(await table(), days, words), words);
 const duo = startDuo({ ...words, list: async () => listDays(await table()), share: sharePair });
 $("#duo-open").addEventListener("click", async () => duo(listDays(await table())[longSlot(found)]));
 calendar = startCalendar(table, { ...words, share: sharePair, duo });

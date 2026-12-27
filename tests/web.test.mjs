@@ -10,8 +10,6 @@ import { CODE } from "../web/code.js";
 import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
 import { listDays } from "../web/days.js";
 import { readLink, writeLink } from "../web/link.js";
-import { roundedPosition } from "../web/secret.js";
-import { birthdayCard, pairCard } from "../web/cards.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
@@ -129,29 +127,8 @@ test("der Klang besteht nur aus den Ziffern", () => {
 test("ein Link für zwei übersteht den Weg hin und zurück", () => {
   const days = listDays(table("lang"));
   const [a, b] = [days[longSlot({ day: 26, month: 10, year: 1995 })], days[longSlot({ day: 20, month: 7, year: 1969 })]];
-  assert.equal(writeLink([{ day: a }]), "#duo=26101995");
-  assert.equal(writeLink([{ day: a, hidden: true }, { day: b }]), "#duo=p1000000-20071969");
-  assert.deepEqual(readLink("#duo=p1000000-20071969", days), [{ day: { position: 1_000_000 }, hidden: true }, { day: b, hidden: false }]);
+  assert.equal(writeLink([a]), "#duo=26101995");
+  assert.deepEqual(readLink(writeLink([a, b]), days), [a, b]);
   // falsche Tage, fehlende Tage und fremde Zeichen öffnen nichts
-  for (const wrong of ["#duo=31021995", "#duo=18091947", "#duo=p0", "#duo=p9999999999", "#duo=26101995-", "#duo=<b>", "#other"]) assert.deepEqual(readLink(wrong, days), []);
-});
-
-test("ein geheimes Datum bleibt geheim", () => {
-  const days = listDays(table("lang"));
-  const crowds = new Map();
-  for (const { position } of days) if (position) crowds.set(roundedPosition(position), (crowds.get(roundedPosition(position)) ?? 0) + 1);
-  const smallest = Math.min(...crowds.values());
-  assert.ok(smallest >= 100, `nur ${smallest} Tage teilen sich eine gerundete Position`);
-
-  // nichts auf dem Bild verrät den Tag: weder das Datum noch die genaue Position noch die Ziffern daneben
-  const words = { say: (key, values = {}) => `${key} ${Object.values(values)}`, number: String, distance: String, point: "," };
-  const date = { day: 26, month: 10, year: 1995 };
-  const hit = readEntry(table("lang"), longSlot(date));
-  const { secret } = birthdayCard(table("lang"), date, hit, words);
-  const { days: _, ...told } = secret;
-  const text = JSON.stringify(told);
-  for (const clue of ["26101995", "26.10.1995", String(hit.position), hit.before, hit.after]) assert.ok(!text.includes(clue), clue);
-  assert.deepEqual([secret.marks, secret.value], [[], 1_000_000]);
-  const pair = pairCard(table("lang"), [{ position: 1_000_000 }, { position: 4_000_000 }], words, true);
-  assert.deepEqual([pair.marks, pair.sound], [[], "3000000"]);
+  for (const wrong of ["#duo=31021995", "#duo=18091947", "#duo=26101995-", "#duo=<b>", "#other"]) assert.deepEqual(readLink(wrong, days), []);
 });

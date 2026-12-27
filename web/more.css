@@ -123,9 +123,6 @@
   line-height: 2rem;
   text-align: center;
 }
-#duo-switch {
-  margin-top: 0.9rem;
-}
 #duo .actions {
   margin-top: 0.8rem;
 }
@@ -247,8 +244,51 @@
     grid-template-columns: 1fr;
   }
 }
+/* the picture, and beside it all designs at once: on the left with the date, on the right without */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  container-type: size;
+}
 .preview {
   position: relative;
+}
+.designs {
+  --tile: min(5.6rem, (100cqh - 2.9rem) / 4, 22cqw);
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.group {
+  display: grid;
+  gap: 0.5rem;
+  align-self: start;
+  justify-items: center;
+}
+.group > span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2rem;
+  white-space: nowrap;
+}
+.group button {
+  width: var(--tile);
+  height: var(--tile);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.group canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.35rem;
+}
+.group [aria-pressed="true"] canvas {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
 }
 #card,
 #card-film {
@@ -263,13 +303,11 @@
   display: grid;
   gap: 0.7rem;
 }
-.designs,
 .formats {
   display: flex;
   justify-content: center;
   gap: 0.6rem;
 }
-.designs button,
 .formats button {
   flex: 1 1 0;
   min-width: 0;
@@ -280,16 +318,6 @@
   background: none;
   color: var(--ink);
   font: 600 clamp(0.78rem, 3.4vw, 1rem)/1.6rem "Familjen Grotesk", system-ui, sans-serif;
-}
-.designs canvas {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 0.4rem;
-}
-.designs [aria-pressed="true"] canvas {
-  outline: 3px solid var(--mark);
-  outline-offset: 2px;
 }
 .pair {
   display: flex;
@@ -310,9 +338,10 @@
   display: none;
 }
 .kinds button {
+  white-space: nowrap;
   font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif;
   min-height: 2.5rem;
-  padding: 0 1.1rem;
+  padding: 0 0.8rem;
   border: 0;
   border-radius: 0.4rem;
   background: none;
@@ -353,34 +382,6 @@
   place-items: center;
 }
 /* the shape of the format, drawn as a small frame */
-.switches {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem 1.6rem;
-}
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif;
-}
-/* the little switch itself: dark and to the right when it is on */
-.switch::before {
-  content: "";
-  width: 2.7rem;
-  height: 1.5rem;
-  border: 2px solid var(--ink);
-  border-radius: 1rem;
-  background: radial-gradient(circle at 0.65rem 50%, var(--ink) 0.42rem, transparent 0.47rem);
-}
-.switch[aria-pressed="true"]::before {
-  background: radial-gradient(circle at calc(100% - 0.65rem) 50%, var(--mark) 0.42rem, var(--ink) 0.47rem);
-}
 .formats i {
   height: 1.5rem;
   aspect-ratio: 9 / 16;
@@ -406,10 +407,6 @@
 }
 .formats [aria-pressed="true"] i {
   background: var(--mark);
-}
-#card-said:empty,
-#card-note:empty {
-  display: none;
 }
 #card-said,
 .actions p {
@@ -455,10 +452,10 @@
     border-radius: 1rem;
   }
   .sheet {
-    grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template: auto 1fr auto / minmax(0, 1.35fr) minmax(0, 1fr);
     gap: 1rem 2.5rem;
   }
-  .preview {
+  .stage {
     grid-row: 1 / -1;
   }
   .head,
