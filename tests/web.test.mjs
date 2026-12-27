@@ -1,0 +1,55 @@
+// Prüft die Tabellen der Webseite gegen Stellen, die das WebAssembly-Modul hier selbst berechnet.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
+
+delete globalThis.fetch; // Emscripten 3.1.6 liest die Datei in Node sonst wie im Browser
+const createPi = createRequire(import.meta.url)("../web/pi.js");
+const table = (name) => new Uint8Array(readFileSync(new URL(`../web/data/${name}.bin`, import.meta.url))).buffer;
+const DIGITS = 1_000_000;
+
+function* days(first, last) {
+  for (let time = Date.UTC(first, 0, 1); time < Date.UTC(last + 1, 0, 1); time += 86_400_000) {
+    const date = new Date(time);
+    yield { day: date.getUTCDate(), month: date.getUTCMonth() + 1, year: date.getUTCFullYear() };
+  }
+}
+
+test("jede Position der Tabellen stimmt", async () => {
+  const pi = await createPi();
+  pi.ccall("pi_compute", null, ["number"], [DIGITS]);
+  const decimals = pi.UTF8ToString(pi.ccall("pi_digits", "number", [], []));
+  const find = (digits) => pi.ccall("pi_find", "number", ["string"], [digits]);
+  assert.equal(find("999999"), 762);
+
+  for (const [name, first, last, form, slot] of [["lang", 1900, 2030, longForm, longSlot], ["kurz", 2000, 2099, shortForm, shortSlot]]) {
+    const buffer = table(name);
+    let count = 0, checked = 0, missing = 0;
+    for (const date of days(first, last)) {
+      count++;
+      const entry = readEntry(buffer, slot(date));
+      if (!entry) missing++;
+      if (!entry || entry.position > DIGITS - 20) continue;
+      const start = entry.position - 1;
+      assert.equal(decimals.indexOf(form(date)), start, form(date));
+      assert.equal(entry.before, decimals.slice(Math.max(0, start - 9), start));
+      assert.equal(entry.after, decimals.slice(start + form(date).length, start + form(date).length + 9));
+      checked++;
+    }
+    assert.equal(buffer.byteLength, count * 12);
+    assert.ok(checked > 300, `${name}: ${checked} geprüft`);
+    assert.ok(missing <= 10, `${name}: ${missing} fehlen`);
+  }
+});
+
+test("Eingabe eines Datums", () => {
+  assert.equal(longForm(parseDate("26.10.1995")), "26101995");
+  assert.equal(longForm(parseDate("1/2/2000")), "01022000");
+  assert.equal(shortForm(parseDate("26101995")), "261095");
+  for (const wrong of ["29.02.1900", "31.04.2000", "26.13.1995", "00.01.2000", "26.10.95", "", "abc"]) assert.equal(parseDate(wrong), null, wrong);
+  assert.equal(withDots("2610"), "26.10");
+  assert.equal(withDots("26.101995"), "26.10.1995");
+  assert.equal(withDots("1.2.2000"), "1.2.2000");
+});

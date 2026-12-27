@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your birthday is in π</title>
+    <meta name="description" content="Find your date of birth in the first billion decimals of π." />
+    <meta name="theme-color" content="#cfdcd2" />
+    <link rel="canonical" href="https://castle-a.github.io/pi_finder_cpp/" />
+    <meta property="og:title" content="Your birthday is in π" />
+    <meta property="og:description" content="Find your date of birth in the first billion decimals of π." />
+    <meta property="og:image" content="https://castle-a.github.io/pi_finder_cpp/og.png" />
+    <meta property="og:url" content="https://castle-a.github.io/pi_finder_cpp/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div class="langs">
+          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+          <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+        </div>
+        <div class="ask">
+          <h1 data-t="title">Your birthday is in π</h1>
+          <p class="lead" data-t="lead"></p>
+          <form id="date-form" class="field" novalidate>
+            <label for="date" data-t="dateLabel">Date of birth</label>
+            <input id="date" inputmode="numeric" autocomplete="off" maxlength="10" aria-describedby="date-result" />
+            <button type="submit" data-t="search">Search</button>
+          </form>
+          <p class="privacy" data-t="privacy"></p>
+        </div>
+        <div class="disc">
+          <canvas id="dial" aria-hidden="true"></canvas>
+          <div id="date-result" class="result" role="status"></div>
+        </div>
+      </section>
+
+      <section class="other">
+        <div>
+          <h2 data-t="otherTitle"></h2>
+          <p data-t="otherText"></p>
+        </div>
+        <div>
+          <form id="other-form" class="field" novalidate>
+            <label for="other" data-t="otherLabel">Digits</label>
+            <input id="other" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="999999" aria-describedby="other-result" />
+            <button type="submit" data-t="search">Search</button>
+          </form>
+          <div id="other-result" class="answer" role="status"></div>
+        </div>
+      </section>
+
+      <section class="how">
+        <h2 data-t="howTitle"></h2>
+        <ul id="how"></ul>
+        <div class="odds">
+          <h3 id="odds" data-t="oddsTitle"></h3>
+          <table aria-labelledby="odds">
+            <thead>
+              <tr><th scope="col" data-t="oddsDigits"></th><th scope="col" data-t="oddsChance"></th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-n="100000"></td><td data-p="0.001"></td></tr>
+              <tr><td data-n="10000000"></td><td data-p="0.0952"></td></tr>
+              <tr><td data-n="100000000"></td><td data-p="0.632"></td></tr>
+              <tr><td data-n="1000000000"></td><td data-p="0.99995"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/Castle-A/pi_finder_cpp" data-t="code">Source code on GitHub</a>
+      <a href="https://www.castle-a.com">castle-a.com</a>
+    </footer>
+  </body>
+</html>

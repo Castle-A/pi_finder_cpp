@@ -1,69 +1,100 @@
-# Pi Finder C++
+# Pi Finder
 
 [![CI](https://github.com/Castle-A/pi_finder_cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/Castle-A/pi_finder_cpp/actions/workflows/ci.yml)
 
-**Pi Finder C++** demonstriert die Verwendung von Mehrpräzisionsbibliotheken (MPFR/GMP) und schnellen Suchalgorithmen (KMP), um Dezimalstellen von π zu berechnen und darin nach Zahlenfolgen zu suchen, z. B. nach einem Geburtsdatum im Format TTMMJJJJ.
+Wo steht dein Geburtsdatum in den Dezimalstellen von π? Pi Finder berechnet die Stellen selbst, in C++ mit der Formel der Brüder Chudnovsky, und findet darin jedes Datum als TTMMJJJJ und TTMMJJ sowie jede andere Ziffernfolge.
 
-Kurz: Das Programm berechnet viele Dezimalstellen von π, sucht nach einer eingegebenen Ziffernfolge und gibt Position plus Kontext aus.
+![Die Webseite: ein Rad mit den Ziffern von π, das Datum steht oben](docs/web.png)
 
-## Funktionen
-- Hochpräzise Berechnung von π mit MPFR/GMP
-- Schnelle Suche mittels Knuth-Morris-Pratt (KMP)
-- Ergebnisanzeige mit Position und Kontext (z. B. ...1234 [5678] 9012...)
-- Interaktive Konsolenoberfläche
-- Build und Tests für Linux und macOS via GitHub Actions (Windows über vcpkg, nicht in der CI getestet)
-- Automatische Tests mit bekannten Dezimalstellen von π (z. B. Feynman-Punkt an Position 762)
+## Webseite
 
-## Voraussetzungen
-- CMake, ein C++-Compiler (g++, clang++)
-- Entwicklungs-Bibliotheken: libmpfr-dev, libgmp-dev (Linux)
-- Optional: vcpkg (Windows)
+Die Seite im Ordner `web/` läuft ohne Server und ohne Installation:
 
-## Lokale Kompilierung
+- **Geburtsdatum:** gefunden in der ersten Milliarde Stellen. Die Seite lädt eine fertige Tabelle, das Datum verlässt den Browser nicht.
+- **Andere Ziffernfolgen:** Der Browser berechnet eine Million Stellen selbst. Es ist derselbe C++-Code, übersetzt in WebAssembly.
+- Deutsch, Englisch und Französisch.
 
-### Linux / macOS (Ubuntu Beispiel)
+## Kommandozeile
+
 ```bash
-sudo apt-get update
-sudo apt-get install -y cmake build-essential pkg-config libmpfr-dev libgmp-dev
-cmake -B build -S .
-cmake --build build --config Release
-./build/pi_finder
+sudo apt-get install -y cmake build-essential pkg-config libgmp-dev libmpfr-dev   # Ubuntu
+brew install cmake pkgconf gmp mpfr                                               # macOS
+
+cmake -B build -S . && cmake --build build
+./build/pi_finder --datum 26.10.1995
 ```
 
-Unter macOS: `brew install cmake pkgconf mpfr gmp`, danach dieselben `cmake`-Befehle.
+```
+Berechne 10.000.000 Dezimalstellen von π, nur beim ersten Mal...
+Fertig nach 4.5 s, gespeichert in ~/.cache/pi_finder/pi.txt
 
-### Tests
+Datum 26101995
+  Position 15.480 nach dem Komma
+  ...127834679 [26101995] 585224717...
+  Chance bei 10.000.000 Stellen: 9,5 %
+
+Kurzform 261095
+  Position 3.270.298 nach dem Komma
+  ...139492493 [261095] 024649285...
+  Chance bei 10.000.000 Stellen: über 99,9 %
+```
+
+| Option | Bedeutung |
+| :-- | :-- |
+| `--datum 26.10.1995` | sucht TTMMJJJJ und TTMMJJ |
+| `--folge 999999` | sucht eine beliebige Ziffernfolge |
+| `--stellen N` | 1.000 bis 1.000.000.000 Stellen, Standard 10.000.000 |
+| `--datei PFAD` | Datei für die berechneten Stellen |
+
+Rückgabewert: 0 gefunden, 1 nicht gefunden, 2 falsche Eingabe. Windows: Bibliotheken über vcpkg, nicht in der CI getestet.
+
+## Wie viele Stellen braucht ein Datum?
+
+Verhalten sich die Ziffern wie Zufall, steht eine Folge aus acht Ziffern mit dieser Wahrscheinlichkeit in den ersten N Stellen:
+
+| Stellen | TTMMJJJJ | TTMMJJ |
+| --: | --: | --: |
+| 100.000 | 0,1 % | 9,5 % |
+| 10.000.000 | 9,5 % | über 99,9 % |
+| 100.000.000 | 63 % | über 99,9 % |
+| 1.000.000.000 | über 99,9 % | über 99,9 % |
+
+Nachgezählt: In der ersten Milliarde stehen 47.845 der 47.847 Tage von 1900 bis 2030. Es fehlen nur der 18.09.1947 und der 28.06.1971. In der Kurzform TTMMJJ steht jeder Tag schon in den ersten 13 Millionen Stellen.
+
+## So funktioniert es
+
+1. **Berechnen** (`src/chudnovsky.hpp`): Jedes Glied der Reihe liefert rund 14 Stellen. Binäres Aufteilen fasst die Glieder paarweise zusammen, mehrere Threads rechnen parallel. GMP übernimmt nur die Rechnung mit großen Zahlen. Zehn Millionen Stellen brauchen auf vier Kernen 4,5 Sekunden, MPFR braucht auf demselben Rechner 12,8.
+2. **Speichern** (`src/digits_store.hpp`): Die Stellen werden einmal berechnet. Jede weitere Suche dauert Millisekunden.
+3. **Suchen** (`src/kmp.hpp`, `src/pi_search.hpp`): Knuth, Morris und Pratt lesen jede Ziffer genau einmal, Block für Block aus der Datei.
+4. **Alle Daten zugleich** (`tools/date_index.cpp`): Ein Durchgang trägt für jeden Tag von 1900 bis 2030 die erste Position in eine Tabelle ein.
+
+## Geprüft
+
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
-### Windows (vcpkg)
-```powershell
-vcpkg install mpfr gmp
-cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE="C:\vcpkg\scripts\buildsystems\vcpkg.cmake"
-cmake --build build --config Release
-.\build\Release\pi_finder.exe
+- Eine Million eigener Stellen gleichen Ziffer für Ziffer denen von MPFR.
+- Der Feynman-Punkt, sechs Neunen, steht an Position 762.
+- Treffer auf der Grenze zwischen zwei Blöcken, falsche Daten und falsche Optionen.
+- `tests/web.test.mjs` vergleicht die Tabellen der Webseite mit Stellen, die das WebAssembly-Modul neu berechnet.
+
+## Webseite bauen
+
+```bash
+web/build.sh                          # braucht Emscripten, curl und m4
+node --test tests/web.test.mjs
+python3 -m http.server -d web
 ```
 
-## Beispiel (Programmstart)
+Die Tabellen neu erzeugen (etwa 5 GB Arbeitsspeicher):
+
+```bash
+./build/pi_finder --folge 0 --stellen 1000000000 --datei pi.txt
+./build/date_index pi.txt web/data/lang.bin 8
+./build/date_index pi.txt web/data/kurz.bin 6
 ```
-$ ./build/pi_finder
-👋 Hallo!
-π (Pi) hat unendliche und nicht periodische Dezimalstellen...
-Wähle: 1) Ziffernfolge  2) Geburtsdatum
-→ Gib dein Datum im Format 26101995 ein
-
-✅ Die Geburtsdatum-Sequenz "26101995" erscheint an Position 15 480 der Dezimalstellen von π (nach dem 3.).
-Kontext:
-...4679 [26101995] 5852...
-```
-
-Hinweis: Geburtsdatum im Format TTMMJJJJ (z. B. 26101995); Trennzeichen wie in 26/10/1995 werden ignoriert.
-
-## Lehrziele
-- Einsatz von Mehrpräzisionsarithmetik (MPFR/GMP)
-- Implementierung und Nutzung effizienter Suchalgorithmen (KMP)
-- Demonstration von Build- und Test-Automatisierung (CI)
 
 ## Lizenz
-MIT-Lizenz, siehe [LICENSE](LICENSE).
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Die Webseite enthält [GMP](https://gmplib.org) (LGPL 3) und die Schriften Martian Mono und Familjen Grotesk (OFL).

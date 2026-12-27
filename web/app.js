@@ -1,0 +1,121 @@
+import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
+import { Dial } from "./dial.js";
+import { LANGS, TEXTS } from "./texts.js";
+
+const $ = (selector) => document.querySelector(selector);
+const dial = new Dial($("#dial"));
+const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages.map((l) => l.slice(0, 2))];
+let lang = wanted.find((l) => LANGS.includes(l)) ?? "en";
+/** Last message of each output, so that a change of language can write it again. */
+const said = { date: () => [TEXTS[lang].start], other: () => [] };
+
+const say = (key, values = {}) => TEXTS[lang][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+const number = (n, options) => new Intl.NumberFormat(lang, options).format(n);
+const distance = (centimetres) =>
+  centimetres < 100_000
+    ? number(Math.max(1, Math.round(centimetres / 100)), { style: "unit", unit: "meter", unitDisplay: "long" })
+    : number(centimetres / 100_000, { style: "unit", unit: "kilometer", unitDisplay: "long", maximumFractionDigits: centimetres < 1_000_000 ? 1 : 0 });
+
+function show(output, lines) {
+  if (lines) said[output] = lines;
+  const box = $(`#${output}-result`);
+  box.replaceChildren(...said[output]().filter(Boolean).map((line) => Object.assign(document.createElement("p"), { textContent: line })));
+}
+
+function write() {
+  const t = TEXTS[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  dial.setPoint(lang === "en" ? "." : ",");
+  $('meta[name="description"]').content = t.description;
+  for (const node of document.querySelectorAll("[data-t]")) node.textContent = t[node.dataset.t];
+  $("#date").placeholder = t.datePlaceholder;
+  $("#how").replaceChildren(
+    ...t.how.map(([title, text]) => {
+      const item = document.createElement("li");
+      item.append(Object.assign(document.createElement("h3"), { textContent: title }), Object.assign(document.createElement("p"), { textContent: text }));
+      return item;
+    }),
+  );
+  for (const cell of document.querySelectorAll("[data-n]")) cell.textContent = number(Number(cell.dataset.n));
+  for (const cell of document.querySelectorAll("[data-p]")) cell.textContent = number(Number(cell.dataset.p), { style: "percent", maximumFractionDigits: cell.dataset.p > 0.999 ? 3 : 1 });
+  for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", button.dataset.lang === lang);
+  show("date");
+  show("other");
+}
+
+for (const button of document.querySelectorAll("[data-lang]"))
+  button.addEventListener("click", () => {
+    lang = button.dataset.lang;
+    history.replaceState(null, "", `?lang=${lang}`);
+    write();
+  });
+
+// Dates: both tables are loaded whole, so that no request ever tells which date was searched
+let tables;
+const load = () =>
+  (tables ??= Promise.all(
+    ["data/lang.bin", "data/kurz.bin"].map(async (url) => {
+      const answer = await fetch(url);
+      if (!answer.ok) throw new Error(url);
+      return answer.arrayBuffer();
+    }),
+  ).catch((error) => {
+    tables = undefined;
+    throw error;
+  }));
+
+const date = $("#date");
+date.addEventListener("focus", () => load().catch(() => {}), { once: true });
+date.addEventListener("input", (event) => {
+  if (!event.inputType?.startsWith("delete")) date.value = withDots(date.value);
+});
+
+let latest = 0;
+$("#date-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const turn = ++latest;
+  const born = parseDate(date.value);
+  const wrong = !born ? "wrongDate" : born.year < FIRST_YEAR || born.year > LAST_YEAR ? "wrongYear" : null;
+  date.setAttribute("aria-invalid", Boolean(wrong));
+  if (wrong) return show("date", () => [say(wrong)]);
+  date.blur();
+  show("date", () => [say("turning")]);
+  try {
+    const [long, short] = await load();
+    const hit = readEntry(long, longSlot(born));
+    const quick = readEntry(short, shortSlot(born));
+    const digits = hit ? longForm(born) : shortForm(born);
+    await dial.turnTo({ digits, ...(hit ?? quick) });
+    if (turn !== latest) return;
+    show("date", () => [
+      hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
+      hit ? say("distance", { distance: distance(hit.position) }) : say("rare"),
+      say("short", { digits: shortForm(born), position: number(quick.position) }),
+    ]);
+  } catch {
+    if (turn === latest) show("date", () => [say("offline")]);
+  }
+});
+
+// Any other number: computed and searched here, by the C++ code compiled to WebAssembly
+let worker;
+$("#other-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const digits = $("#other").value.replace(/\s/g, "");
+  const right = /^\d{1,12}$/.test(digits);
+  $("#other").setAttribute("aria-invalid", !right);
+  if (!right) return show("other", () => [say("wrongDigits")]);
+  worker ??= new Worker("worker.js");
+  worker.onmessage = ({ data }) =>
+    show("other", () => [
+      data.failed
+        ? say("failed")
+        : say(data.position ? "otherFound" : "otherMissing", { digits: data.digits, position: number(data.position ?? 0), seconds: number(data.seconds, { maximumFractionDigits: 1 }) }),
+    ]);
+  worker.onerror = () => show("other", () => [say("failed")]);
+  show("other", () => [say("computing")]);
+  worker.postMessage(digits);
+});
+
+write();

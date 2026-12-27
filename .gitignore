@@ -11,3 +11,7 @@
 CMakeCache.txt
 CMakeFiles/
 cmake-build-*/
+
+build-web/
+web/pi.js
+web/pi.wasm

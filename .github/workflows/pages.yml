@@ -1,0 +1,44 @@
+name: Webseite
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Emscripten
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends emscripten m4
+      - uses: actions/cache@v4
+        with:
+          path: build-web
+          key: gmp-${{ hashFiles('web/build.sh') }}
+      - name: WebAssembly bauen
+        run: web/build.sh
+      - name: Tests
+        run: node --test tests/web.test.mjs
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
