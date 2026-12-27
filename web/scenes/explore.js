@@ -5,8 +5,8 @@ const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 /**
- * Zoom and pan for a sheet of cells on a canvas: pinch, drag, touch, keys and ctrl + wheel.
- * The plain wheel keeps scrolling the page. `x` and `y` are the middle of the view, from 0 to 1.
+ * Zoom and pan for a sheet of cells on a canvas: pinch, drag, keys and the wheel.
+ * Whoever is scrolling the page rolls past the map without zooming it. `x` and `y` are the middle of the view, from 0 to 1.
  */
 export function explore(canvas, { left, top, size, changed, pointed, picked }) {
   const view = { zoom: 1, x: 0.5, y: 0.5 };
@@ -99,11 +99,20 @@ export function explore(canvas, { left, top, size, changed, pointed, picked }) {
   canvas.addEventListener("pointerup", lift);
   canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("pointerleave", () => pointed(-1, -1));
+  let scrolled = 0;
+  addEventListener("scroll", () => (scrolled = performance.now()), { passive: true });
   canvas.addEventListener("wheel", (event) => {
-    if (!event.ctrlKey && !event.metaKey) return;
+    const pinch = event.ctrlKey || event.metaKey; // that is how a trackpad reports two fingers
+    if (!pinch && performance.now() - scrolled < 250) return;
+    if (!pinch && event.deltaY > 0 && view.zoom === 1) return; // nothing left to zoom out: the page moves on
     event.preventDefault();
-    zoomAt(Math.exp(-event.deltaY * 0.01), event.clientX, event.clientY);
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 33 : 1);
+    zoomAt(Math.exp(-clamp(pixels, -120, 120) * (pinch ? 0.01 : 0.003)), event.clientX, event.clientY);
   }, { passive: false });
+  // two fingers belong to the map, not to the zoom of the browser
+  for (const type of ["touchstart", "touchmove"])
+    canvas.addEventListener(type, (event) => event.touches.length > 1 && event.preventDefault(), { passive: false });
+  canvas.addEventListener("gesturestart", (event) => event.preventDefault());
   canvas.addEventListener("keydown", (event) => {
     const step = 0.15 / view.zoom;
     const keys = {

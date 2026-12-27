@@ -14,8 +14,13 @@ export function compare(map, { say, number, distance }) {
     const dates = filled.map((input) => parseDate(input.value));
     const wrong = dates.map((date) => !date || date.year < FIRST_YEAR || date.year > LAST_YEAR);
     for (const input of inputs) input.setAttribute("aria-invalid", Boolean(wrong[filled.indexOf(input)]));
-    if (!filled.length || wrong.includes(true)) {
-      lines = () => [say(!filled.length || dates.includes(null) ? "wrongDate" : "wrongYear")];
+    if (wrong.includes(true)) {
+      lines = () => [say(dates.includes(null) ? "wrongDate" : "wrongYear")];
+      return write();
+    }
+    if (!filled.length) {
+      map.mark([]);
+      lines = () => [];
       return write();
     }
     try {
@@ -60,10 +65,18 @@ export function compare(map, { say, number, distance }) {
 
   return {
     write,
-    /** A day was touched on the map: it goes into the first field, the next one into the second, and so on. */
+    /** A day was touched on the map: selected if it was not, dropped if it was. A third day replaces the oldest. */
     pick(date) {
-      inputs[next].value = date;
-      next = 1 - next;
+      const chosen = inputs.findIndex((input) => input.value === date);
+      if (chosen >= 0) {
+        inputs[chosen].value = "";
+        next = chosen;
+      } else {
+        const free = inputs.findIndex((input) => !input.value);
+        const into = free >= 0 ? free : next;
+        inputs[into].value = date;
+        next = 1 - into;
+      }
       show(false);
     },
   };
