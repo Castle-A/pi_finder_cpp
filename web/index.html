@@ -125,7 +125,14 @@
             <input id="other" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="999999" aria-describedby="other-result" />
             <button type="submit" data-t="search">Search</button>
           </form>
-          <div id="other-result" class="answer" role="status"></div>
+          <div class="answer">
+            <div id="working" hidden>
+              <div class="window" aria-hidden="true"><div class="band"></div></div>
+              <div class="stages" aria-hidden="true"></div>
+              <p id="working-said" role="status"></p>
+            </div>
+            <div id="other-result" role="status"></div>
+          </div>
         </div>
         <div class="program">
           <div>

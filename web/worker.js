@@ -2,6 +2,7 @@ importScripts("pi.js");
 
 const DIGITS = 1_000_000;
 const NEIGHBOURS = 14;
+const SEARCH = 4; // comes after the stages of the computation, see Stage in src/chudnovsky.hpp
 let ready;
 
 /** The beginning of π, for the sound. */
@@ -24,6 +25,7 @@ onmessage = async ({ data: digits }) => {
   try {
     if (digits.first) return postMessage({ decimals: await beginning(digits.first) });
     const { pi, seconds, decimals } = await (ready ??= compute());
+    postMessage({ stage: SEARCH });
     const position = pi.ccall("pi_find", "number", ["string"], [digits]);
     const start = position - 1;
     const end = start + digits.length;

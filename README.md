@@ -11,7 +11,7 @@ Wo steht dein Geburtsdatum in den Dezimalstellen von π? Pi Finder berechnet die
 Die Seite im Ordner `web/` läuft ohne Server und ohne Installation:
 
 - **Geburtsdatum:** gefunden in der ersten Milliarde Stellen. Die Seite lädt eine fertige Tabelle, das Datum verlässt den Browser nur, wenn man es selbst teilt.
-- **Andere Ziffernfolgen:** Der Browser berechnet eine Million Stellen selbst. Es ist derselbe C++-Code, übersetzt in WebAssembly.
+- **Andere Ziffernfolgen:** Der Browser berechnet eine Million Stellen selbst. Es ist derselbe C++-Code, übersetzt in WebAssembly. Währenddessen laufen die Ziffern vorbei, und die Seite nennt den Schritt, an dem das Programm wirklich ist (`web/working.js`).
 - Deutsch, Englisch und Französisch.
 
 ### Die Geschichte dahinter

@@ -14,11 +14,12 @@ import { openShare, picture } from "./share.js";
 import { writeSteps } from "./steps.js";
 import { STORY } from "./story.js";
 import { TEXTS } from "./texts.js";
+import { working } from "./working.js";
 
 const $ = (selector) => document.querySelector(selector);
 const dial = new Dial($("#dial"));
 let lang = document.documentElement.dataset.page ?? "en"; // written by tools/pages.mjs
-let calendar, writeRace;
+let calendar, writeRace, writeWork;
 /** Last message of each output, so that a change of language can write it again. */
 const said = { date: () => [TEXTS[lang].start], other: () => [] };
 
@@ -59,6 +60,7 @@ function write() {
   for (const id of ["first", "second", "duo-date"]) $(`#${id}`).placeholder = t.datePlaceholder;
   calendar?.write();
   writeRace?.();
+  writeWork?.();
   show("date");
   show("other");
 }
@@ -158,6 +160,7 @@ $("#listen").addEventListener("click", async () => {
 
 // Any other number: computed and searched here, by the C++ code compiled to WebAssembly
 let worker;
+const work = working(words);
 $("#other-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const digits = $("#other").value.replace(/\s/g, "");
@@ -166,6 +169,8 @@ $("#other-form").addEventListener("submit", (event) => {
   if (!right) return show("other", () => [say("wrongDigits")]);
   worker ??= new Worker("worker.js");
   worker.onmessage = ({ data }) => {
+    if ("stage" in data) return work.reach(data.stage);
+    work.hide();
     if (data.position) showSearch(data.digits, data.before, data.after);
     show("other", () => [
       data.failed
@@ -173,13 +178,18 @@ $("#other-form").addEventListener("submit", (event) => {
         : say(data.position ? "otherFound" : "otherMissing", { digits: data.digits, position: number(data.position ?? 0), seconds: number(data.seconds, { maximumFractionDigits: 1 }) }),
     ]);
   };
-  worker.onerror = () => show("other", () => [say("failed")]);
-  show("other", () => [say("computing")]);
+  worker.onerror = () => {
+    work.hide();
+    show("other", () => [say("failed")]);
+  };
+  show("other", () => []);
+  work.show();
   worker.postMessage(digits);
 });
 
 write();
 writeRace = startRace(words);
+writeWork = work.write;
 const table = () => load().then(([long]) => long);
 const sharePair = async (days) => openShare(pairCard(await table(), days, words), words);
 /** The picture that goes with a link: the own day in an invitation, both days in the answer. */

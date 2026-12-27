@@ -110,6 +110,14 @@ test("ohne Verbindung fehlt keine Datei", () => {
   assert.deepEqual(listed.filter((name) => name !== "./" && !existsSync(new URL(name, web))), []);
 });
 
+test("jeder Abschnitt der Rechnung hat in jeder Sprache einen Namen", () => {
+  const source = readFileSync(new URL("../src/chudnovsky.hpp", import.meta.url), "utf8");
+  const stages = source.match(/enum class Stage \{([^}]*)\}/)[1].split(",");
+  for (const stage of stages) assert.ok(source.includes(`begin(Stage::${stage.trim()})`), stage);
+  // danach kommt noch die Suche
+  for (const { stages: names } of Object.values(TEXTS)) assert.equal(names.split("|").length, stages.length + 1);
+});
+
 test("jede Sprache hat ihre eigene Vorschau", () => {
   for (const lang of ["de", "en", "fr"])
     for (const [path, name, title] of [[`${lang}/`, lang, TEXTS[lang].title], [`${lang}/duo/`, `${lang}-duo`, EXTRAS[lang].inviteText]]) {

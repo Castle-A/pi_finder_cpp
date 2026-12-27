@@ -64,6 +64,7 @@ const load = () =>
   (decimals ??= new Promise((done, failed) => {
     const worker = new Worker("worker.js");
     worker.onmessage = ({ data }) => {
+      if ("stage" in data) return;
       worker.terminate();
       if (data.decimals) return done(data.decimals);
       decimals = undefined;

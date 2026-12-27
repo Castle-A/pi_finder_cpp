@@ -84,25 +84,32 @@ inline Part split(unsigned long from, unsigned long to, unsigned threads, bool n
     return left;
 }
 
-/** Die ersten `digits` Dezimalstellen von π, ohne "3." davor. */
-inline std::string decimals(std::size_t digits, unsigned threads = 1) {
+/** Die Abschnitte der Rechnung, in dieser Reihenfolge. */
+enum class Stage { series, root, division, text };
+
+/** Die ersten `digits` Dezimalstellen von π, ohne "3." davor. `begin` erfährt, welcher Abschnitt gerade anfängt. */
+inline std::string decimals(std::size_t digits, unsigned threads = 1, void (*begin)(Stage) = [](Stage) {}) {
     // Reserveziffern: Die letzten Stellen sind ungenau und werden abgeschnitten.
     const unsigned long total = static_cast<unsigned long>(digits) + 20;
     const auto terms = static_cast<unsigned long>(total / DIGITS_PER_TERM) + 2;
+    begin(Stage::series);
     Part sum = split(0, terms, threads, false);
     { Big empty; mpz_swap(sum.p.v, empty.v); }
 
     // π · 10^total = 426880 · √(10005 · 10^(2·total)) · q / t
+    begin(Stage::root);
     Big pi;
     mpz_ui_pow_ui(pi.v, 10, 2 * total);
     mpz_mul_ui(pi.v, pi.v, 10005);
     mpz_sqrt(pi.v, pi.v);
+    begin(Stage::division);
     mpz_mul_ui(pi.v, pi.v, 426880);
     mpz_mul(pi.v, pi.v, sum.q.v);
     { Big empty; mpz_swap(sum.q.v, empty.v); }
     mpz_tdiv_q(pi.v, pi.v, sum.t.v);
     { Big empty; mpz_swap(sum.t.v, empty.v); }
 
+    begin(Stage::text);
     std::string text(mpz_sizeinbase(pi.v, 10) + 2, '\0');
     mpz_get_str(&text[0], 10, pi.v);
     text.resize(std::strlen(text.c_str()));
