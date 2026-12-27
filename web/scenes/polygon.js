@@ -2,6 +2,7 @@ import { scene } from "../motion.js";
 
 const STAGE = 2.6; // seconds per number of sides
 const STAGES = 5; // 6, 12, 24, 48, 96
+const HEXAGON = 0.8; // the first shape only waits this long
 const POINTS = 5760;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
@@ -15,7 +16,7 @@ const edge = (sides, angle) => {
 export function polygon(canvas, show) {
   let shown = 0;
   return scene(canvas, (pen, width, height, seconds) => {
-    const time = seconds % (STAGE * STAGES + 1.5);
+    const time = (seconds + STAGE - HEXAGON) % (STAGE * STAGES + 1.5);
     const stage = Math.min(STAGES - 1, Math.floor(time / STAGE));
     const sides = 6 * 2 ** stage;
     const change = stage === 0 ? 1 : ease(Math.min(1, (time - stage * STAGE) / 1.4));
@@ -58,5 +59,5 @@ export function polygon(canvas, show) {
     pen.fillStyle = "#335a4a";
     shape((angle) => inner(sides, angle));
     pen.restore();
-  }, { still: () => STAGE * 1.9 });
+  }, { still: () => STAGE * 0.9 + HEXAGON });
 }

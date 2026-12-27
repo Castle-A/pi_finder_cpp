@@ -1,16 +1,25 @@
-/** Everything that moves goes through here: it runs only while it is on screen, and one button stops it all. */
+/**
+ * Everything that moves goes through here. It is loaded one screen ahead, starts once half of it can be seen,
+ * begins again after it has left the screen, and one button stops it all.
+ */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let paused = calm.matches;
 const movers = new Set();
+const moversOf = (node) => [...movers].filter((mover) => mover.node === node);
+const loader = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) if (isIntersecting) for (const mover of moversOf(target)) mover.prepare?.();
+}, { rootMargin: "100%" });
 const watcher = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries)
-    for (const mover of movers)
-      if (mover.node === target) {
-        mover.visible = isIntersecting;
-        if (isIntersecting) mover.prepare?.();
-        mover.update();
-      }
-}, { rootMargin: "120px" });
+  for (const { target, isIntersecting, intersectionRatio, intersectionRect } of entries)
+    for (const mover of moversOf(target)) {
+      // half of the drawing, or half of the screen when the drawing is taller than that
+      const arrived = intersectionRatio >= 0.5 || intersectionRect.height >= innerHeight / 2;
+      if (isIntersecting ? mover.visible || !arrived : !mover.visible) continue;
+      mover.visible = isIntersecting;
+      if (!isIntersecting) mover.rewind?.();
+      mover.update();
+    }
+}, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
 
 export const isPaused = () => paused;
 export function setPaused(value) {
@@ -20,9 +29,11 @@ export function setPaused(value) {
 
 function add(mover) {
   movers.add(mover);
+  loader.observe(mover.node);
   watcher.observe(mover.node);
   return () => {
     movers.delete(mover);
+    loader.unobserve(mover.node);
     watcher.unobserve(mover.node);
     mover.stop?.();
   };
@@ -30,9 +41,9 @@ function add(mover) {
 
 /**
  * A drawing on a canvas. `draw(pen, width, height, seconds)` paints one frame.
- * `still()`: the moment that is shown when nothing may move.
+ * `still()`: the moment that is shown when nothing may move. `keep`: goes on where it was when it comes back.
  */
-export function scene(canvas, draw, { still, prepare }) {
+export function scene(canvas, draw, { still, prepare, keep = false }) {
   const pen = canvas.getContext("2d");
   let time = paused ? still() : 0, last = 0, frame = 0, width = 0, height = 0;
   const paint = () => width && draw(pen, width, height, time);
@@ -55,6 +66,11 @@ export function scene(canvas, draw, { still, prepare }) {
   const remove = add({
     node: canvas,
     prepare,
+    rewind() {
+      if (keep || paused) return;
+      time = 0;
+      paint();
+    },
     update() {
       cancelAnimationFrame(frame);
       if (!this.visible) return;
@@ -75,6 +91,17 @@ export function scene(canvas, draw, { still, prepare }) {
       remove();
     },
   };
+}
+
+/** Lights up a line of digits once it has been reached. It stays lit. */
+export function light(node) {
+  node.classList.toggle("waiting", !paused);
+  return add({
+    node,
+    update() {
+      if (this.visible || paused) node.classList.remove("waiting");
+    },
+  });
 }
 
 let player;
@@ -103,6 +130,7 @@ export function lottie(node, name, { loop = true } = {}) {
         asked = false; // the page reads just as well without it
       }
     },
+    rewind: () => paused || film?.goToAndStop(0, true),
     update() {
       if (mover.visible && !paused) film?.play();
       else film?.pause();

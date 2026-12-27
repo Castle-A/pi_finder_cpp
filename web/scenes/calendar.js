@@ -163,7 +163,7 @@ export function calendar(canvas, { load, tell, pick, language }) {
     }
     pen.restore();
     axes(pen, width, height, area);
-  }, { still: () => RUN, prepare: () => prepare().catch(() => {}) });
+  }, { still: () => RUN, keep: true, prepare: () => prepare().catch(() => {}) });
 
   /** Close up, every day gets its edges and, closer still, its date. */
   function grid(pen, width, height, area) {

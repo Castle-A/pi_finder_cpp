@@ -74,23 +74,16 @@
 .digits .wrong {
   color: #6f887b;
 }
-/* the digits light up while they are scrolled into view */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .digits {
-      background: linear-gradient(var(--mark) 0 0) no-repeat 0 0 / 100% 100%, #3d574b;
-      background-clip: text;
-      color: transparent;
-      animation: light linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 48%;
-    }
-    @keyframes light {
-      from {
-        background-size: 0% 100%, auto;
-      }
-    }
-  }
+/* the digits light up from left to right once they are reached */
+.digits {
+  background: linear-gradient(var(--mark) 0 0) no-repeat 0 0 / 100% 100%, #3d574b;
+  background-clip: text;
+  color: transparent;
+  transition: background-size 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.digits.waiting {
+  background-size: 0% 100%, auto;
+  transition: none;
 }
 
 .archimedes {
@@ -278,7 +271,8 @@ pre .now {
   cursor: grabbing;
 }
 .calendar .buttons {
-  margin: 1rem 0 0;
+  justify-content: center;
+  margin: 1.25rem 0 0;
 }
 .calendar .buttons button {
   background: none;
@@ -354,6 +348,9 @@ pre .now {
 @media (width >= 48rem) {
   #calendar {
     aspect-ratio: 366 / 180;
+  }
+  .calendar .buttons {
+    padding-left: 46px; /* the middle of the days, without the names of the years */
   }
   .explore {
     grid-template-columns: 1fr 1fr;

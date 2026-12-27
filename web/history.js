@@ -1,4 +1,4 @@
-import { lottie } from "./motion.js";
+import { light, lottie } from "./motion.js";
 import { polygon } from "./scenes/polygon.js";
 import { PI } from "./series.js";
 
@@ -63,6 +63,7 @@ export function writeHistory(list, t, number) {
       digits.style.setProperty("--n", line ?? digits.textContent.length + wrong.length);
       if (wrong) digits.append(element("span", "wrong", wrong));
       if (right > 40 && !scale) digits.setAttribute("aria-hidden", "true");
+      cleanups.push(light(digits));
       item.append(told, stage, digits);
       item.append(element("p", "count", scale ? t[scale] : right === 1 ? t.correctOne : t.correct.replace("{n}", number(right))));
       if (animated) item.append(archimedes(t, number));
