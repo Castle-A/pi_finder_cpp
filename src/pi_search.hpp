@@ -1,39 +1,51 @@
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <istream>
 #include <string>
-#include <mpfr.h>
+#include <vector>
 #include "kmp.hpp"
 
-/** Fundstelle in den Dezimalstellen von π: Position (ab 1 gezählt) und bis zu 20 Ziffern davor und danach. */
-struct Result { bool found; std::size_t pos; std::string before, mid, after; };
+/** Fundstelle in den Dezimalstellen von π: Position (ab 1 gezählt) und einige Ziffern davor und danach. */
+struct Result { bool found = false; std::size_t pos = 0; std::string before, mid, after; };
 
-/** Die ersten `ndigits` Dezimalstellen von π, ohne "3." davor. */
-inline std::string pi_decimals(std::size_t ndigits){
-    // Reserveziffern: Die letzten Stellen sind gerundet und werden abgeschnitten.
-    const std::size_t guard = 20;
-    const std::size_t total = ndigits + 1 + guard;
-    const double LOG2_10 = 3.3219280948873626;
+constexpr std::size_t CONTEXT = 9;
 
-    mpfr_t pi;
-    mpfr_init2(pi, (mpfr_prec_t)((double)total * LOG2_10) + 64);
-    mpfr_const_pi(pi, MPFR_RNDN);
-    mpfr_exp_t exp10 = 0;
-    char* str = mpfr_get_str(nullptr, &exp10, 10, total, pi, MPFR_RNDN);
-    std::string mantissa(str ? str : "");
-    if (str) mpfr_free_str(str);
-    mpfr_clear(pi);
-    return mantissa.size() > ndigits ? mantissa.substr(1, ndigits) : std::string();
+/** Sucht `digits` in den ersten `limit` Zeichen eines Datenstroms, Block für Block. */
+inline Result find_in_stream(std::istream& in, const std::string& digits, std::size_t limit) {
+    if (digits.empty()) return {};
+    KMP kmp(digits);
+    std::vector<char> block(1 << 20);
+    std::string recent;  // Ende des vorigen Blocks, für die Ziffern vor dem Treffer
+    std::size_t read = 0;
+    while (read < limit) {
+        in.read(block.data(), static_cast<std::streamsize>(std::min(block.size(), limit - read)));
+        const auto count = static_cast<std::size_t>(in.gcount());
+        if (count == 0) break;
+        for (std::size_t i = 0; i < count; ++i) {
+            if (!kmp.feed(block[i])) continue;
+            recent.append(block.data(), i + 1);
+            const std::size_t start = recent.size() - digits.size();
+            const std::size_t from = start > CONTEXT ? start - CONTEXT : 0;
+            std::string after(block.data() + i + 1, std::min(CONTEXT, count - i - 1));
+            if (after.size() < CONTEXT) {
+                std::string rest(CONTEXT - after.size(), '\0');
+                in.read(&rest[0], static_cast<std::streamsize>(rest.size()));
+                after.append(rest, 0, static_cast<std::size_t>(in.gcount()));
+            }
+            return {true, read + i + 2 - digits.size(), recent.substr(from, start - from), digits, after};
+        }
+        recent.append(block.data(), count);
+        recent.erase(0, recent.size() - std::min(recent.size(), digits.size() + CONTEXT));
+        read += count;
+    }
+    return {};
 }
 
-/** Sucht `digits` in den ersten `nd` Dezimalstellen von π. */
-inline Result find_in_pi(const std::string& digits, std::size_t nd){
-    if (digits.empty()) return {false, 0, {}, {}, {}};
-    const std::string dec = pi_decimals(nd);
-    const long long found = KMP(digits).search_first(dec);
-    if (found < 0) return {false, 0, {}, {}, {}};
-
-    const std::size_t idx = (std::size_t)found;
-    const std::size_t start = idx >= 20 ? idx - 20 : 0;
-    return {true, idx + 1, dec.substr(start, idx - start), digits, dec.substr(idx + digits.size(), 20)};
+/** Wahrscheinlichkeit, eine Folge aus `length` Ziffern in `digits` Stellen zu finden, wenn π sich wie Zufall verhält. */
+inline double chance(std::size_t length, std::size_t digits) {
+    if (length == 0 || digits < length) return 0;
+    const double places = static_cast<double>(digits - length + 1);
+    return -std::expm1(places * std::log1p(-std::pow(10.0, -static_cast<double>(length))));
 }

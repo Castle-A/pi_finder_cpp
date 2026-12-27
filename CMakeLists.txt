@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(pi_finder_cpp VERSION 1.0.0 LANGUAGES CXX)
+project(pi_finder_cpp VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -41,13 +41,17 @@ else()
     INTERFACE_LINK_LIBRARIES "${GMP_LIBRARY}")
 endif()
 
+find_package(Threads REQUIRED)
+
 add_executable(pi_finder src/main.cpp)
-target_include_directories(pi_finder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pi_finder PRIVATE mpfr::mpfr gmp::gmp)
+target_link_libraries(pi_finder PRIVATE gmp::gmp Threads::Threads)
+
+add_executable(date_index tools/date_index.cpp)
 
 include(CTest)
 if (BUILD_TESTING)
+  # MPFR rechnet unabhängig nach: nur die Tests brauchen es
   add_executable(pi_finder_tests tests/test_pi_finder.cpp)
-  target_link_libraries(pi_finder_tests PRIVATE mpfr::mpfr gmp::gmp)
+  target_link_libraries(pi_finder_tests PRIVATE mpfr::mpfr gmp::gmp Threads::Threads)
   add_test(NAME pi_finder_tests COMMAND pi_finder_tests)
 endif()

@@ -1,90 +1,65 @@
+#include <chrono>
 #include <iostream>
-#include <stdexcept>
 #include <string>
+#include <vector>
+#include "cli.hpp"
+#include "digits_store.hpp"
 #include "pi_search.hpp"
 #include "util.hpp"
 
-static std::string format_context(const std::string& before, const std::string& mid, const std::string& after){
-    std::string before4 = (before.size() > 4) ? before.substr(before.size() - 4) : before;
-    std::string after4  = (after.size()  > 4) ? after.substr(0, 4)                : after;
-    return "..." + before4 + " [" + mid + "] " + after4 + "...";
-}
+namespace {
 
-static void print_intro(){
-    std::cout << "\n👋 Hallo!\n";
-    std::cout << "π (Pi) hat unendliche, nicht periodische Dezimalstellen (irrational).\n";
-    std::cout << "Viele vermuten, dass jede endliche Ziffernfolge in π vorkommt (Normalität),\n";
-    std::cout << "aber das ist nicht bewiesen. Wir suchen in einem großen Präfix von π.\n\n";
-}
-
-int main(){
-    print_intro();
-
-    std::cout << "Wähle:\n  1) Ziffernfolge suchen\n  2) Geburtsdatum suchen (Format: 26101995)\nDeine Wahl (1/2): ";
-    std::string choice; std::getline(std::cin, choice); choice = util::trim(choice);
-
-    std::string query;
-    bool isBirthday = (choice == "2");
-    if (isBirthday){
-        std::cout << "Gib dein Geburtsdatum ein (z.B. 26/10/1995 oder 26101995): ";
-        std::string raw; std::getline(std::cin, raw);
-        query = util::only_digits(raw);   // akzeptiert auch 26/10/1995
-        if (query.size() < 4){
-            std::cerr << "Format zu kurz. Gebe eine Ziffernfolge ein: ";
-            std::getline(std::cin, query);
-            query = util::only_digits(query);
-            if (query.empty()){
-                std::cerr << "Keine Ziffern. Abbruch.\n";
-                return 1;
-            }
-        } else {
-            std::cout << "→ Interpretiert als: " << query << "\n";
-        }
+bool search(const DigitsStore& store, const std::string& digits, std::size_t limit, const std::string& name) {
+    auto in = store.open();
+    const Result hit = find_in_stream(in, digits, limit);
+    std::cout << "\n" << name << " " << digits << "\n";
+    if (hit.found) {
+        std::cout << "  Position " << util::nice_int(hit.pos) << " nach dem Komma\n"
+                  << "  ..." << hit.before << " [" << hit.mid << "] " << hit.after << "...\n";
     } else {
-        std::cout << "Ziffernfolge eingeben (z.B. 314159): ";
-        std::getline(std::cin, query);
-        query = util::only_digits(query);
-        if (query.empty()){
-            std::cerr << "Keine Ziffern. Abbruch.\n";
-            return 1;
+        std::cout << "  nicht in den ersten " << util::nice_int(limit) << " Stellen\n";
+    }
+    std::cout << "  Chance bei " << util::nice_int(limit) << " Stellen: " << util::percent(chance(digits.size(), limit)) << "\n";
+    return hit.found;
+}
+
+void prepare(const DigitsStore& store, std::size_t digits) {
+    if (store.size() >= digits) return;
+    std::cout << "Berechne " << util::nice_int(digits) << " Dezimalstellen von π, nur beim ersten Mal...\n" << std::flush;
+    const auto start = std::chrono::steady_clock::now();
+    store.ensure(digits);
+    const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;
+    std::cout << "Fertig nach " << static_cast<int>(took.count() * 10) / 10.0 << " s, gespeichert in " << store.file().string() << "\n";
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    try {
+        Options options = parse_options({argv + 1, argv + argc});
+        if (options.help) {
+            std::cout << USAGE;
+            return 0;
         }
-    }
-
-    const size_t defaultN = 100000;
-    const size_t maxN = 10000000;
-    std::cout << "Wieviele Dezimalstellen von π berechnen? (Standard: " << util::nice_int(defaultN) << ")\n";
-    std::cout << "Je größer N ist, desto länger dauert es.\nN (>=1000) oder Enter: ";
-    std::string nraw; std::getline(std::cin, nraw); nraw = util::trim(nraw);
-    size_t nd = defaultN;
-    if (!nraw.empty()){
-        try{
-            if (nraw.find('-') != std::string::npos) throw std::invalid_argument("negativ");
-            nd = std::stoull(nraw);
-            if (nd > maxN){ std::cout << "Auf " << util::nice_int(maxN) << " begrenzt.\n"; nd = maxN; }
-            if (nd < 1000){ std::cout << "Auf 1000 angepasst.\n"; nd = 1000; }
-        } catch(...){
-            std::cout << "Ungültig, Standard wird verwendet.\n";
+        if (!options.date && options.sequence.empty()) {
+            std::cout << "Dein Geburtsdatum (z. B. 26.10.1995): " << std::flush;
+            std::string answer;
+            std::getline(std::cin, answer);
+            options.date = date_or_throw(util::trim(answer));
         }
+
+        const DigitsStore store(options.file.empty() ? DigitsStore::default_file() : std::filesystem::path(options.file));
+        prepare(store, options.digits);
+
+        if (!options.date) return search(store, options.sequence, options.digits, "Folge") ? 0 : 1;
+        const bool with_century = search(store, long_form(*options.date), options.digits, "Datum");
+        const bool without_century = search(store, short_form(*options.date), options.digits, "Kurzform");
+        return with_century || without_century ? 0 : 1;
+    } catch (const UsageError& error) {
+        std::cerr << error.what() << "\nHilfe: pi_finder --hilfe\n";
+        return 2;
+    } catch (const std::exception& error) {
+        std::cerr << "Fehler: " << error.what() << "\n";
+        return 2;
     }
-
-    std::cout << "\n⏳ Berechne π bis " << util::nice_int(nd) << " Dezimalstellen...\n";
-    auto res = find_in_pi(query, nd);
-
-    if (!res.found){
-        std::cout << "\n🔎 Die " << (isBirthday ? "Geburtsdatum-Sequenz" : "Ziffernfolge")
-                  << " \"" << query << "\" wurde in den ersten "
-                  << util::nice_int(nd) << " Dezimalstellen von π nicht gefunden.\n";
-        std::cout << "Erhöhe N oder probiere eine andere Folge.\n";
-        std::cout << "\nℹ Hinweis: Wir durchsuchen nur ein Präfix von π; Normalität ist unbewiesen.\n";
-        return 0;
-    }
-
-    std::cout << "\n✅ Die " << (isBirthday ? "Geburtsdatum-Sequenz" : "Ziffernfolge")
-              << " \"" << query << "\" erscheint an Position "
-              << util::nice_int(res.pos) << " der Dezimalstellen von π (nach dem 3.).\n";
-
-    std::cout << "Kontext:\n" << format_context(res.before, res.mid, res.after) << "\n\n";
-    std::cout << "ℹ Hinweis: Dieses Programm sucht in einem Präfix von π; die Behauptung,\n";
-    std::cout << "dass alle endlichen Folgen in π vorkommen, ist nicht bewiesen.\n";
-    return 0;
 }
