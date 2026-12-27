@@ -1,5 +1,5 @@
 /** Makes the page work without a connection. With one, the files always come fresh from the server. */
-const CACHE = "pi-finder-6";
+const CACHE = "pi-finder-7";
 const PATIENCE = 4000; // milliseconds before a stored copy is used on a slow connection
 /** All that the page needs. A test checks that no file is missing. The Lottie films are stored when they are first shown. */
 const FILES = [

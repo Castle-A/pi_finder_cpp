@@ -72,10 +72,11 @@ export function startDuo({ say, number, distance, language, list, share }) {
   $("#duo-send").addEventListener("click", async () => {
     const url = new URL(`?lang=${language()}${writeLink(people)}`, location.href).href;
     const gap = people.length === 2 && Math.abs(people[0].position - people[1].position);
-    const text = gap ? `${say("duoReplyText", { digits: number(gap) })} ${first()}` : say(people.length === 2 ? "gapSame" : "inviteText");
+    const order = inOrder(people).map((day, i) => say(i ? "pairTwo" : "pairOne", { date: written(day), position: number(day.position) }));
+    const text = gap ? [say("duoReplyText", { digits: number(gap) }), ...order].join("\n") : say(people.length === 2 ? "gapSame" : "inviteText");
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url });
-      await navigator.clipboard.writeText(`${text} ${url}`);
+      await navigator.clipboard.writeText(`${text}\n${url}`);
       write(say("duoCopied"));
     } catch (error) {
       if (error.name !== "AbortError") write(url);

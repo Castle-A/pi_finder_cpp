@@ -51,6 +51,7 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
 export function pairCard(buffer, pair, { say, number, distance }) {
   const [a, b] = inOrder(pair);
   const gap = b.position - a.position;
+  const told = (day) => ({ date: written(day), position: number(day.position) });
   const order = say("cardOrder", { first: number(a.position), second: number(b.position) });
   return {
     designs: ["map", "poster", "distance"],
@@ -58,7 +59,7 @@ export function pairCard(buffer, pair, { say, number, distance }) {
     place: say("cardApart"),
     value: gap,
     number,
-    first: say("pairFirst", { date: written(a) }),
+    who: [say("pairOne", told(a)), say("pairTwo", told(b))],
     order,
     far: say("cardPairFar"),
     length: distance,

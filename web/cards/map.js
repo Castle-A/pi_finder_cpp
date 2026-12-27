@@ -35,7 +35,7 @@ function sheet(days, colour, read) {
 }
 
 /** All 47,847 days, and one or two of them ringed. In the film they light up in the order in which π contains them. */
-export function map(pen, format, { title, place, first, value, number, days, marks }, colour, seconds) {
+export function map(pen, format, { title, place, who = [], value, number, days, marks }, colour, seconds) {
   const tall = format.body > 1080;
   ground(pen, format.width, colour.ink);
   const width = format.width - SIDE * 2;
@@ -44,7 +44,7 @@ export function map(pen, format, { title, place, first, value, number, days, mar
   pen.font = sans(heading);
   pen.fillText(title, SIDE - 4, tall ? 150 : 140);
 
-  const top = tall ? 200 : 190, size = tall ? (first ? 740 : 800) : 560;
+  const top = tall ? 200 : 190, size = (tall ? 800 : 560) - who.length * (tall ? 56 : 20);
   pen.imageSmoothingEnabled = false;
   pen.drawImage(sheet(days, colour, seconds < FILLED ? BILLION * ((seconds + 0.25) / (FILLED + 0.25)) ** 2.4 : BILLION), SIDE, top, width, size);
   const spots = marks.map(({ year, column }) => {
@@ -93,7 +93,11 @@ export function map(pen, format, { title, place, first, value, number, days, mar
   pen.fillText(number(counted(value, seconds, FILLED)), SIDE - 4, base);
   pen.fillStyle = colour.light;
   pen.font = sans(tall ? 46 : 36, 500);
-  const under = write(pen, place, SIDE, base + (tall ? 66 : 54), width, tall ? 46 : 36);
-  if (first) write(pen, first, SIDE, under, width, tall ? 46 : 36);
+  const small = tall ? 46 : 36;
+  let line = write(pen, place, SIDE, base + (tall ? 66 : 54), width, small);
+  for (const text of who) {
+    pen.font = sans(fit(pen, text, (size) => sans(size, 500), width, small), 500);
+    line = write(pen, text, SIDE, line, width, small);
+  }
   address(pen, format, colour.quiet);
 }

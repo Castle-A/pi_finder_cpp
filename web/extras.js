@@ -89,6 +89,8 @@ export const EXTRAS = {
     cardPairFar: "So weit liegen wir in π auseinander, bei einem Zentimeter pro Ziffer:",
     pairFirst: "Der {date} kommt in π zuerst.",
     cardOrder: "Zuerst Position {first}, dann {second}",
+    pairOne: "Zuerst der {date}, Position {position}",
+    pairTwo: "Dann der {date}, Position {position}",
   },
   en: {
     shareOpen: "Share a picture or film",
@@ -179,6 +181,8 @@ export const EXTRAS = {
     cardPairFar: "This is how far apart we are in π, at one centimetre per digit:",
     pairFirst: "{date} comes first in π.",
     cardOrder: "First position {first}, then {second}",
+    pairOne: "First {date}, position {position}",
+    pairTwo: "Then {date}, position {position}",
   },
   fr: {
     shareOpen: "Partager en image ou vidéo",
@@ -269,5 +273,7 @@ export const EXTRAS = {
     cardPairFar: "À un centimètre par chiffre, voici ce qui nous sépare dans π\u00a0:",
     pairFirst: "Le {date} arrive en premier dans π.",
     cardOrder: "D’abord la position {first}, puis {second}",
+    pairOne: "D’abord le {date}, position {position}",
+    pairTwo: "Puis le {date}, position {position}",
   },
 };

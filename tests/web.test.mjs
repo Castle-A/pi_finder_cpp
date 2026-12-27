@@ -141,6 +141,6 @@ test("der Vergleich sagt, welches Datum in π zuerst kommt", () => {
   // egal, wer zuerst eingegeben wurde
   for (const pair of [[early, late], [late, early]]) {
     const card = pairCard(table("lang"), pair, words);
-    assert.deepEqual([card.first, card.order, card.marks], ["pairFirst 26.10.1995", `cardOrder ${early.position},${late.position}`, [early, late]]);
+    assert.deepEqual([card.who, card.order, card.marks], [[`pairOne 26.10.1995,${early.position}`, `pairTwo 20.07.1969,${late.position}`], `cardOrder ${early.position},${late.position}`, [early, late]]);
   }
 });
