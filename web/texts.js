@@ -98,7 +98,7 @@ export const TEXTS = {
     computing: "Calcul d’un million de décimales",
     otherFound: "{digits} se trouve à la position {position}. Un million de décimales, calculées en {seconds} secondes.",
     otherMissing: "{digits} n’est pas dans le premier million de décimales. Une suite plus courte a plus de chances.",
-    wrongDigits: "Entre 1 à 12 chiffres.",
+    wrongDigits: "Il faut entre 1 et 12 chiffres.",
     failed: "Ton navigateur n’a pas pu calculer π. Recharge la page.",
     howTitle: "Comment ça marche",
     how: [
