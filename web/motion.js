@@ -65,6 +65,7 @@ export function scene(canvas, draw, { still, prepare }) {
     stop: () => cancelAnimationFrame(frame),
   });
   return {
+    paint,
     restart() {
       time = paused ? still() : 0;
       paint();

@@ -11,10 +11,11 @@ const $ = (selector) => document.querySelector(selector);
 const dial = new Dial($("#dial"));
 const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages.map((l) => l.slice(0, 2))];
 let lang = wanted.find((l) => LANGS.includes(l)) ?? "en";
+let writeCalendar;
 /** Last message of each output, so that a change of language can write it again. */
 const said = { date: () => [TEXTS[lang].start], other: () => [] };
 
-const say = (key, values = {}) => TEXTS[lang][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+const say = (key, values = {}) => (TEXTS[lang][key] ?? STORY[lang][key]).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 const number = (n, options) => new Intl.NumberFormat(lang, options).format(n);
 const distance = (centimetres) =>
   centimetres < 100_000
@@ -43,6 +44,9 @@ function write() {
   for (const cell of document.querySelectorAll("[data-n]")) cell.textContent = number(Number(cell.dataset.n));
   for (const cell of document.querySelectorAll("[data-p]")) cell.textContent = number(Number(cell.dataset.p), { style: "percent", maximumFractionDigits: cell.dataset.p > 0.999 ? 3 : 1 });
   for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", button.dataset.lang === lang);
+  $("#calendar").setAttribute("aria-label", t.mapLabel);
+  for (const id of ["first", "second"]) $(`#${id}`).placeholder = t.datePlaceholder;
+  writeCalendar?.();
   show("date");
   show("other");
 }
@@ -140,4 +144,4 @@ $("#pause").addEventListener("click", () => {
 });
 
 write();
-startCalendar(() => load().then(([long]) => long), number);
+writeCalendar = startCalendar(() => load().then(([long]) => long), { say, number, distance, language: () => lang });

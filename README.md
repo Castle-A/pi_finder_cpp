@@ -22,7 +22,7 @@ Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rek
 - **Chudnovsky:** Jeder Klick rechnet ein Glied der Reihe, also 14 weitere Stellen. Nach drei Schritten ist Ludolph van Ceulen überholt.
 - **Vier Kerne:** Die binäre Aufteilung Schritt für Schritt, daneben die passende Zeile C++.
 - **Suche:** Knuth, Morris und Pratt am laufenden Ziffernband, auch mit der eigenen Zahl.
-- **Kalender:** 47.847 Punkte leuchten in der Reihenfolge auf, in der die Tage wirklich in π stehen. Zwei bleiben dunkel.
+- **Kalender:** 47.847 Punkte leuchten in der Reihenfolge auf, in der die Tage wirklich in π stehen. Zwei bleiben dunkel. Danach ist er eine Karte: zoomen, ziehen, zwei Tage antippen oder eingeben und ihren Abstand in π ablesen.
 
 Ein Knopf hält alle Animationen an, und wer im System weniger Bewegung eingestellt hat, sieht Standbilder. Ein Test vergleicht die gezeigten Zeilen C++ mit den Quelldateien.
 

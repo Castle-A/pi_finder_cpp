@@ -272,19 +272,91 @@ pre .now {
   display: block;
   width: 100%;
   aspect-ratio: 131 / 210;
+  cursor: crosshair;
 }
-.years {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.5rem;
-  color: #a9beb2;
+#calendar:active {
+  cursor: grabbing;
+}
+.calendar .buttons {
+  margin: 1rem 0 0;
+}
+.calendar .buttons button {
+  background: none;
+  border-color: #587c6b;
+}
+.calendar .buttons button:hover {
+  border-color: var(--light);
+}
+.explore {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+.explore h3 {
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+}
+.explore h3 + p {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+#compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  max-width: 34rem;
+  margin-top: 1.5rem;
+}
+#compare span {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+#compare input {
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--light);
+  border-radius: 0.6rem;
+  background: var(--light);
+  color: var(--ink);
+  font: 500 clamp(0.9rem, 4vw, 1.2rem) / 1 "Martian Mono", monospace;
+}
+#compare input::placeholder {
+  color: var(--soft);
+}
+#compare input[aria-invalid="true"] {
+  border-color: var(--mark);
+}
+#compare button {
+  grid-column: 1 / -1;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--mark);
+  color: var(--ink);
+  font: 600 1.15rem/1 "Familjen Grotesk", system-ui, sans-serif;
+  cursor: pointer;
+}
+#gap {
+  align-self: center;
+  min-height: 12rem;
+}
+#gap p {
+  max-width: 34rem;
+  margin-top: 0.6rem;
+}
+#gap p:first-child:not(:only-child) {
+  color: var(--mark);
+  font-size: clamp(1.6rem, 4.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
 }
 @media (width >= 48rem) {
   #calendar {
-    aspect-ratio: 366 / 170;
+    aspect-ratio: 366 / 180;
   }
-  .years {
-    display: none;
+  .explore {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

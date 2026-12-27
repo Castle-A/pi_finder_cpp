@@ -122,8 +122,25 @@
         <h2 data-t="calendarTitle"></h2>
         <p data-t="calendarText"></p>
         <p class="counter"><span><b id="calendar-read">0</b> <span data-t="calendarRead"></span></span> <span><b id="calendar-found">0</b> <span data-t="calendarFound"></span> <span id="calendar-all"></span></span></p>
-        <canvas id="calendar" aria-hidden="true"></canvas>
-        <p class="years" aria-hidden="true"><span>1900</span><span>2030</span></p>
+        <canvas id="calendar" tabindex="0" role="application"></canvas>
+        <p class="buttons">
+          <button type="button" id="map-in" data-t="mapIn"></button>
+          <button type="button" id="map-out" data-t="mapOut"></button>
+          <button type="button" id="map-all" data-t="mapAll"></button>
+          <button type="button" id="map-replay" data-t="mapReplay"></button>
+        </p>
+        <div class="explore">
+          <div>
+            <h3 data-t="gapTitle"></h3>
+            <p data-t="mapHelp"></p>
+            <form id="compare" novalidate>
+              <label><span data-t="gapFirst"></span><input id="first" inputmode="numeric" autocomplete="off" maxlength="10" /></label>
+              <label><span data-t="gapOther"></span><input id="second" inputmode="numeric" autocomplete="off" maxlength="10" /></label>
+              <button type="submit" data-t="gapButton"></button>
+            </form>
+          </div>
+          <div id="gap" role="status"></div>
+        </div>
         <figure data-code="calendar"></figure>
       </section>
 
