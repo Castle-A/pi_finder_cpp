@@ -84,7 +84,7 @@ export function calendar(canvas, { load, tell, pick, language }) {
     pen.textBaseline = "middle";
     for (const { at, text } of wide ? months : years) {
       const x = area.x + at * area.cellX;
-      if (x >= LEFT - 1 && x < width - 24) pen.fillText(text, x, TOP / 2);
+      if (x >= LEFT - 1 && x + pen.measureText(text).width <= width) pen.fillText(text, x, TOP / 2);
     }
     for (const { at, text } of wide ? years : months) {
       const y = area.y + (at + (wide ? 0.5 : 0)) * area.cellY + (wide ? 0 : 7);
