@@ -27,6 +27,22 @@ export function setPaused(value) {
   for (const mover of movers) mover.update();
 }
 
+/**
+ * Phones may clear every canvas while the page is in the background. `again` then draws it from scratch.
+ * Returns a function that stops listening.
+ */
+export function whenLost(canvas, again) {
+  const back = () => document.visibilityState === "visible" && again();
+  canvas.addEventListener("contextrestored", again);
+  document.addEventListener("visibilitychange", back);
+  addEventListener("pageshow", back);
+  return () => {
+    canvas.removeEventListener("contextrestored", again);
+    document.removeEventListener("visibilitychange", back);
+    removeEventListener("pageshow", back);
+  };
+}
+
 function add(mover) {
   movers.add(mover);
   loader.observe(mover.node);
@@ -42,8 +58,9 @@ function add(mover) {
 /**
  * A drawing on a canvas. `draw(pen, width, height, seconds)` paints one frame.
  * `still()`: the moment that is shown when nothing may move. `keep`: goes on where it was when it comes back.
+ * `lost()`: called when the browser has thrown the drawings away.
  */
-export function scene(canvas, draw, { still, prepare, keep = false }) {
+export function scene(canvas, draw, { still, prepare, lost, keep = false }) {
   const pen = canvas.getContext("2d");
   let time = paused ? still() : 0, last = 0, frame = 0, width = 0, height = 0;
   const paint = () => width && draw(pen, width, height, time);
@@ -53,15 +70,20 @@ export function scene(canvas, draw, { still, prepare, keep = false }) {
     paint();
     frame = requestAnimationFrame(step);
   };
-  const size = new ResizeObserver(() => {
+  const fit = () => {
     ({ width, height } = canvas.getBoundingClientRect());
     const ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     paint();
-  });
+  };
+  const size = new ResizeObserver(fit);
   size.observe(canvas);
+  const forget = whenLost(canvas, () => {
+    lost?.();
+    fit();
+  });
   document.fonts.ready.then(paint);
   const remove = add({
     node: canvas,
@@ -88,6 +110,7 @@ export function scene(canvas, draw, { still, prepare, keep = false }) {
     },
     remove() {
       size.disconnect();
+      forget();
       remove();
     },
   };

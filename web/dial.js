@@ -1,3 +1,5 @@
+import { whenLost } from "./motion.js";
+
 const START = "3,14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = (t) => 1 - (1 - t) ** 4;
@@ -12,6 +14,7 @@ export class Dial {
     this.point = ",";
     this.centre = 0.5;
     new ResizeObserver(() => this.resize()).observe(canvas);
+    whenLost(canvas, () => this.resize());
     document.fonts.load("600 40px 'Martian Mono'").then(() => this.draw());
   }
 

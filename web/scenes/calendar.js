@@ -20,6 +20,7 @@ const columnOf = (date) => Math.round((Date.UTC(2000, date.getUTCMonth(), date.g
  */
 export function calendar(canvas, { load, tell, pick, language }) {
   const sheet = document.createElement("canvas");
+  const ink = sheet.getContext("2d", { willReadFrequently: true }); // kept in main memory
   let days, sorted, wide, finished = false, painted = false, marks = [], hover;
   const size = () => ({ columns: wide ? DAYS : YEARS, rows: wide ? YEARS : DAYS });
   const spot = ({ year, column }) => (wide ? [column, year] : [year, column]);
@@ -64,7 +65,7 @@ export function calendar(canvas, { load, tell, pick, language }) {
       }
       picture.data.set([...tone, 255], (y * columns + x) * 4);
     }
-    sheet.getContext("2d").putImageData(picture, 0, 0);
+    ink.putImageData(picture, 0, 0);
   }
 
   function axes(pen, width, height, area) {
@@ -163,7 +164,7 @@ export function calendar(canvas, { load, tell, pick, language }) {
     }
     pen.restore();
     axes(pen, width, height, area);
-  }, { still: () => RUN, keep: true, prepare: () => prepare().catch(() => {}) });
+  }, { still: () => RUN, keep: true, lost: () => (painted = false), prepare: () => prepare().catch(() => {}) });
 
   /** Close up, every day gets its edges and, closer still, its date. */
   function grid(pen, width, height, area) {
