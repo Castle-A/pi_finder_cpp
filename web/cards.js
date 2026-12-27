@@ -1,5 +1,5 @@
 import { longForm } from "./dates.js";
-import { listDays, written } from "./days.js";
+import { inOrder, listDays, written } from "./days.js";
 import { beatsOf, SPEED } from "./wave.js";
 
 const find = (days, { day, month, year }) => {
@@ -48,18 +48,21 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
 }
 
 /** What they say about two days, as entries of listDays(). Their sound is one date after the other. */
-export function pairCard(buffer, [a, b], { say, number, distance }) {
-  const gap = Math.abs(a.position - b.position);
+export function pairCard(buffer, pair, { say, number, distance }) {
+  const [a, b] = inOrder(pair);
+  const gap = b.position - a.position;
+  const order = say("cardOrder", { first: number(a.position), second: number(b.position) });
   return {
     designs: ["map", "poster", "distance"],
     title: say("cardPair"),
     place: say("cardApart"),
     value: gap,
     number,
-    line: say("cardPairLine", { distance: distance(gap) }),
+    first: say("pairFirst", { date: written(a) }),
+    order,
     far: say("cardPairFar"),
     length: distance,
-    position: say("cardPairAt", { digits: number(gap) }),
+    position: order,
     sound: (written(a) + written(b)).replaceAll(".", ""),
     days: listDays(buffer),
     marks: [a, b],

@@ -1,5 +1,5 @@
 import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
-import { written } from "./days.js";
+import { inOrder, written } from "./days.js";
 import { readLink, writeLink } from "./link.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -15,6 +15,7 @@ export function startDuo({ say, number, distance, language, list, share }) {
   let guest = false; // the first day came with a link, and the own one is still missing
 
   const told = (day) => say("duoPlace", { date: written(day), position: number(day.position) });
+  const first = () => say("pairFirst", { date: written(inOrder(people)[0]) });
   const paragraph = (text) => Object.assign(document.createElement("p"), { textContent: text });
 
   function write(problem = "") {
@@ -26,8 +27,8 @@ export function startDuo({ say, number, distance, language, list, share }) {
     const lines = both
       ? [
           gap ? say("gapDigits", { digits: number(gap) }) : say("gapSame"),
-          ...(gap ? [say("cardPairLine", { distance: distance(gap) })] : []),
-          ...people.map(told),
+          ...(gap ? [first(), say("cardPairLine", { distance: distance(gap) })] : []),
+          ...inOrder(people).map(told),
         ]
       : guest
         ? [say("duoSent", { date: written(a), position: number(a.position) })]
@@ -70,7 +71,8 @@ export function startDuo({ say, number, distance, language, list, share }) {
 
   $("#duo-send").addEventListener("click", async () => {
     const url = new URL(`?lang=${language()}${writeLink(people)}`, location.href).href;
-    const text = people.length === 2 ? say("duoReplyText", { digits: number(Math.abs(people[0].position - people[1].position)) }) : say("inviteText");
+    const gap = people.length === 2 && Math.abs(people[0].position - people[1].position);
+    const text = gap ? `${say("duoReplyText", { digits: number(gap) })} ${first()}` : say(people.length === 2 ? "gapSame" : "inviteText");
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);

@@ -87,7 +87,8 @@ export const EXTRAS = {
     cardAt: "Position {position} in π",
     cardDot: "Ein Punkt sind eine Million Ziffern.",
     cardPairFar: "So weit liegen wir in π auseinander, bei einem Zentimeter pro Ziffer:",
-    cardPairAt: "{digits} Ziffern von π",
+    pairFirst: "Der {date} kommt in π zuerst.",
+    cardOrder: "Zuerst Position {first}, dann {second}",
   },
   en: {
     shareOpen: "Share a picture or film",
@@ -176,7 +177,8 @@ export const EXTRAS = {
     cardAt: "Position {position} in π",
     cardDot: "One dot is a million digits.",
     cardPairFar: "This is how far apart we are in π, at one centimetre per digit:",
-    cardPairAt: "{digits} digits of π",
+    pairFirst: "{date} comes first in π.",
+    cardOrder: "First position {first}, then {second}",
   },
   fr: {
     shareOpen: "Partager en image ou vidéo",
@@ -265,6 +267,7 @@ export const EXTRAS = {
     cardAt: "Position {position} dans π",
     cardDot: "Un point vaut un million de chiffres.",
     cardPairFar: "À un centimètre par chiffre, voici ce qui nous sépare dans π\u00a0:",
-    cardPairAt: "{digits} chiffres de π",
+    pairFirst: "Le {date} arrive en premier dans π.",
+    cardOrder: "D’abord la position {first}, puis {second}",
   },
 };

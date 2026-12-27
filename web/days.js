@@ -13,6 +13,9 @@ export const columnOf = (date) => Math.round((Date.UTC(2000, date.getUTCMonth(),
 export const toneOf = (position) => mix(EARLY, LATE, 1 - Math.exp(-position / 1.4e8));
 
 /** 26.10.1995, for an entry of listDays(). */
+/** The days in the order in which π contains them. */
+export const inOrder = (days) => [...days].sort((a, b) => a.position - b.position);
+
 export const written = ({ date }) => date.toISOString().slice(0, 10).split("-").reverse().join(".");
 
 const lists = new WeakMap();

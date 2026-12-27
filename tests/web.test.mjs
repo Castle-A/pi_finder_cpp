@@ -10,6 +10,7 @@ import { CODE } from "../web/code.js";
 import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
 import { listDays } from "../web/days.js";
 import { readLink, writeLink } from "../web/link.js";
+import { pairCard } from "../web/cards.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
@@ -131,4 +132,15 @@ test("ein Link für zwei übersteht den Weg hin und zurück", () => {
   assert.deepEqual(readLink(writeLink([a, b]), days), [a, b]);
   // falsche Tage, fehlende Tage und fremde Zeichen öffnen nichts
   for (const wrong of ["#duo=31021995", "#duo=18091947", "#duo=26101995-", "#duo=<b>", "#other"]) assert.deepEqual(readLink(wrong, days), []);
+});
+
+test("der Vergleich sagt, welches Datum in π zuerst kommt", () => {
+  const days = listDays(table("lang"));
+  const [early, late] = [days[longSlot({ day: 26, month: 10, year: 1995 })], days[longSlot({ day: 20, month: 7, year: 1969 })]];
+  const words = { say: (key, values = {}) => `${key} ${Object.values(values)}`, number: String, distance: String };
+  // egal, wer zuerst eingegeben wurde
+  for (const pair of [[early, late], [late, early]]) {
+    const card = pairCard(table("lang"), pair, words);
+    assert.deepEqual([card.first, card.order, card.marks], ["pairFirst 26.10.1995", `cardOrder ${early.position},${late.position}`, [early, late]]);
+  }
 });

@@ -1,3 +1,4 @@
+import { inOrder, written } from "./days.js";
 import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -47,7 +48,14 @@ export function compare(map, { say, number, distance, share, duo }) {
         const calendar = say("gapDays", { days: number(apart, { style: "unit", unit: "day", unitDisplay: "long" }) });
         if (!a.position || !b.position) return [...text, calendar];
         const gap = Math.abs(a.position - b.position);
-        return [say("gapDigits", { digits: number(gap) }), say("gapLength", { distance: distance(gap) }), ...text, calendar];
+        const order = inOrder(days);
+        return [
+          say("gapDigits", { digits: number(gap) }),
+          say("pairFirst", { date: written(order[0]) }),
+          say("gapLength", { distance: distance(gap) }),
+          ...order.map((day) => say("gapPlace", { date: written(day), position: number(day.position) })),
+          calendar,
+        ];
       };
     } catch {
       lines = () => [say("offline")];

@@ -1,7 +1,7 @@
-import { address, counted, ground, ramp, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, ramp, sans, SIDE, write } from "./brush.js";
 
 /** Nothing but the number, as large as it gets: three digits on each line, or all of them on one in a wide picture. */
-export function poster(pen, format, { title, place, line, value }, colour, seconds) {
+export function poster(pen, format, { title, place, line, order, value }, colour, seconds) {
   const { body } = format, tall = body > 1080, wide = format.width > body * 1.2;
   const width = format.width - SIDE * 2;
   ground(pen, format.width, colour.mark);
@@ -36,10 +36,10 @@ export function poster(pen, format, { title, place, line, value }, colour, secon
   pen.globalAlpha = ramp(seconds, 5.2, 5.8);
   pen.font = sans(tall ? 56 : 44);
   const next = write(pen, place, SIDE, end + (tall ? 92 : 76), width, tall ? 56 : 44, 1.1);
-  if (line && tall) {
-    pen.font = sans(38, 500);
-    write(pen, line, SIDE, next, 900, 38);
-  }
+  const thin = (size) => sans(size, 500);
+  const small = order ? fit(pen, order, thin, width, tall ? 46 : 38) : 38;
+  pen.font = thin(small);
+  if (order || (line && tall)) write(pen, order ?? line, SIDE, next - (tall ? 0 : 6), width, small);
   pen.globalAlpha = 1;
   address(pen, format, colour.ink);
 }
