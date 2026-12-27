@@ -1,31 +1,25 @@
-# 🧮 Pi Finder C++
+# Pi Finder C++
 
 [![CI](https://github.com/Castle-A/pi_finder_cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/Castle-A/pi_finder_cpp/actions/workflows/ci.yml)
 
-**Pi Finder C++** demonstriert die Verwendung von Mehrpräzisionsbibliotheken (MPFR/GMP) und schnellen Suchalgorithmen (KMP), um Dezimalstellen von π zu berechnen und darin nach Zahlenfolgen — z. B. einem Geburtsdatum im Format TTMMJJJJ — zu suchen.
+**Pi Finder C++** demonstriert die Verwendung von Mehrpräzisionsbibliotheken (MPFR/GMP) und schnellen Suchalgorithmen (KMP), um Dezimalstellen von π zu berechnen und darin nach Zahlenfolgen zu suchen, z. B. nach einem Geburtsdatum im Format TTMMJJJJ.
 
-Kurz: das Programm berechnet viele Dezimalstellen von π, sucht nach einer eingegebenen Ziffernfolge und gibt Position plus Kontext aus.
+Kurz: Das Programm berechnet viele Dezimalstellen von π, sucht nach einer eingegebenen Ziffernfolge und gibt Position plus Kontext aus.
 
----
-
-## 🚀 Funktionen
-- Hochpräzise Berechnung von π mit MPFR/GMP  
-- Schnelle Suche mittels Knuth–Morris–Pratt (KMP)  
-- Ergebnisanzeige mit Position und Kontext (z. B. ...1234 [5678] 9012...)  
-- Interaktive Konsolenoberfläche  
-- Build und Tests für Linux und macOS via GitHub Actions (Windows über vcpkg, nicht in der CI getestet)  
+## Funktionen
+- Hochpräzise Berechnung von π mit MPFR/GMP
+- Schnelle Suche mittels Knuth-Morris-Pratt (KMP)
+- Ergebnisanzeige mit Position und Kontext (z. B. ...1234 [5678] 9012...)
+- Interaktive Konsolenoberfläche
+- Build und Tests für Linux und macOS via GitHub Actions (Windows über vcpkg, nicht in der CI getestet)
 - Automatische Tests mit bekannten Dezimalstellen von π (z. B. Feynman-Punkt an Position 762)
 
----
-
-## ⚙️ Voraussetzungen
-- CMake, ein C++-Compiler (g++, clang++)  
-- Entwicklungs-Bibliotheken: libmpfr-dev, libgmp-dev (Linux)  
+## Voraussetzungen
+- CMake, ein C++-Compiler (g++, clang++)
+- Entwicklungs-Bibliotheken: libmpfr-dev, libgmp-dev (Linux)
 - Optional: vcpkg (Windows)
 
----
-
-## 🔧 Lokale Kompilierung
+## Lokale Kompilierung
 
 ### Linux / macOS (Ubuntu Beispiel)
 ```bash
@@ -51,9 +45,7 @@ cmake --build build --config Release
 .\build\Release\pi_finder.exe
 ```
 
----
-
-## 🧩 Beispiel (Programmstart)
+## Beispiel (Programmstart)
 ```
 $ ./build/pi_finder
 👋 Hallo!
@@ -68,16 +60,10 @@ Kontext:
 
 Hinweis: Geburtsdatum im Format TTMMJJJJ (z. B. 26101995); Trennzeichen wie in 26/10/1995 werden ignoriert.
 
----
-
-## 🧠 Lehrziele
-- Einsatz von Mehrpräzisionsarithmetik (MPFR/GMP)  
-- Implementierung und Nutzung effizienter Suchalgorithmen (KMP)  
+## Lehrziele
+- Einsatz von Mehrpräzisionsarithmetik (MPFR/GMP)
+- Implementierung und Nutzung effizienter Suchalgorithmen (KMP)
 - Demonstration von Build- und Test-Automatisierung (CI)
 
----
-
-## 🔑 Lizenz
-MIT License — siehe LICENSE-Datei im Repository.
-
-Viel Erfolg beim Ausprobieren und Erweitern!
+## Lizenz
+MIT-Lizenz, siehe [LICENSE](LICENSE).
