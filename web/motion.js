@@ -1,9 +1,9 @@
 /**
  * Everything that moves goes through here. It is loaded one screen ahead, starts once half of it can be seen,
- * begins again after it has left the screen, and one button stops it all.
+ * begins again after it has left the screen, and one button stops it all. The page moves for everybody, whatever the
+ * system asks for: that button is the way to calm it.
  */
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-let paused = calm.matches;
+let paused = false;
 const movers = new Set();
 const moversOf = (node) => [...movers].filter((mover) => mover.node === node);
 const loader = new IntersectionObserver((entries) => {
