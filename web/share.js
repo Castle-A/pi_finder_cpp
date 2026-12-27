@@ -21,11 +21,8 @@ function paint(canvas, name, format, scale = 1, seconds = Infinity) {
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
 
-/** What the picture says. Without the date, question marks take its place, and designs that would give it away are left out. */
-const REVEALING = ["map", "wave"];
-const hidden = () => content.secret || !choice.date;
-const view = () => (hidden() && content.digits ? { ...content, digits: "?".repeat(content.digits.length) } : content);
-const designs = () => (hidden() ? content.designs.filter((name) => !REVEALING.includes(name)) : content.designs);
+/** What the picture says, with the date or without it. */
+const view = () => (!choice.date && content.secret) || content;
 
 /** The finished film takes the place of the drawing, with its sound. */
 function showFilm() {
@@ -46,14 +43,14 @@ function show() {
   work?.abort();
   work = ready = undefined;
   showFilm();
-  if (!designs().includes(choice.design)) choice.design = designs()[0];
+  if (!view().designs.includes(choice.design)) choice.design = view().designs[0];
   for (const button of document.querySelectorAll("#share [data-flip]")) button.setAttribute("aria-pressed", choice[button.dataset.flip]);
-  $("#with-date").hidden = Boolean(content.secret);
+  $("#with-date").hidden = !content.secret;
   $("#with-sound").hidden = choice.kind === "still";
   for (const button of document.querySelectorAll("#share [data-pick]")) {
     const { pick, value } = button.dataset;
     if (pick === "design") {
-      button.hidden = !designs().includes(value);
+      button.hidden = !view().designs.includes(value);
       if (!button.hidden) paint(button.querySelector("canvas"), value, FORMATS.square, 0.25);
     }
     button.setAttribute("aria-pressed", choice[pick] === value);
@@ -75,8 +72,8 @@ function state(text = "") {
   $("#card-make").disabled = Boolean(work);
   $("#card-send").hidden = making || !navigator.share;
   $("#card-save").hidden = making;
-  $("#card-note").textContent = hidden() && !content.secret && content.value ? say("dateHidden") : "";
-  $("#card-said").textContent = text || say(ready ? "filmReady" : `${choice.format}For`);
+  $("#card-note").textContent = view().note ?? "";
+  $("#card-said").textContent = text || (ready ? say("filmReady") : view().note ? "" : say(`${choice.format}For`));
 }
 
 const nameOf = (end) => `pi-${choice.design}-${choice.format}.${end}`;
@@ -115,7 +112,7 @@ $("#card-make").addEventListener("click", async () => {
   const { design, format } = choice;
   state(say("filmWork", { percent: 0 }));
   try {
-    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], choice.sound ? content.sound : null, {
+    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], choice.sound ? view().sound : null, {
       signal: mine.signal,
       progress: (part) => ($("#card-said").textContent = say("filmWork", { percent: Math.round(part * 100) })),
     });

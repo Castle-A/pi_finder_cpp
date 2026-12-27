@@ -1,5 +1,5 @@
 /** Makes the page work without a connection. With one, the files always come fresh from the server. */
-const CACHE = "pi-finder-3";
+const CACHE = "pi-finder-4";
 const PATIENCE = 4000; // milliseconds before a stored copy is used on a slow connection
 /** All that the page needs. A test checks that no file is missing. The Lottie films are stored when they are first shown. */
 const FILES = [
@@ -7,7 +7,7 @@ const FILES = [
   "code.js", "compare.js", "data/kurz.bin", "data/lang.bin", "dates.js", "days.js", "dial.js", "duo.js", "extras.js", "film.js",
   "fonts/familjen-grotesk.woff2", "fonts/martian-mono.woff2", "history.js", "icon.svg", "icons/192.png", "install.js", "kmp.js", "link.js", "listen.js", "lottie.js",
   "mp4.js", "more.css", "motion.js", "pi.js", "pi.wasm", "program.js", "scenes/calendar.js", "scenes/explore.js", "scenes/polygon.js", "scenes/race.js",
-  "scenes/search.js", "scenes/split.js", "series.js", "share.js", "steps.js", "story.css", "story.js", "style.css", "texts.js", "wave.js", "worker.js",
+  "scenes/search.js", "scenes/split.js", "secret.js", "series.js", "share.js", "steps.js", "story.css", "story.js", "style.css", "texts.js", "wave.js", "worker.js",
 ];
 
 addEventListener("install", (event) => {

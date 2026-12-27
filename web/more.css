@@ -407,6 +407,10 @@
 .formats [aria-pressed="true"] i {
   background: var(--mark);
 }
+#card-said:empty,
+#card-note:empty {
+  display: none;
+}
 #card-said,
 .actions p {
   font-size: 1rem;
