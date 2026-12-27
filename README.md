@@ -50,14 +50,14 @@ $ ./build/pi_finder
 👋 Hallo!
 π (Pi) hat unendliche und nicht periodische Dezimalstellen...
 Wähle: 1) Ziffernfolge  2) Geburtsdatum
-→ Gib dein Datum im Format 23041992 ein
+→ Gib dein Datum im Format 26101995 ein
 
-✅ Die Geburtsdatum-Sequenz "23041992" erscheint an Position 1 234 der Dezimalstellen von π (nach dem 3.).
+✅ Die Geburtsdatum-Sequenz "26101995" erscheint an Position 1 234 der Dezimalstellen von π (nach dem 3.).
 Kontext:
-...5678 [23041992] 9012...
+...5678 [26101995] 9012...
 ```
 
-Hinweis: Geburtsdatum bitte ohne Trennzeichen im Format TTMMJJJJ (z. B. 23041992).
+Hinweis: Geburtsdatum bitte ohne Trennzeichen im Format TTMMJJJJ (z. B. 26101995).
 
 ---
 

@@ -1,6 +1,7 @@
 #pragma once
-#include <vector>
 #include <string>
+#include <utility>
+#include <vector>
 
 struct KMP {
     std::string pat;
