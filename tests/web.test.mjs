@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { agreement, PI, STEPS } from "../web/series.js";
+import { STORY } from "../web/story.js";
+import { TEXTS } from "../web/texts.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
 
 delete globalThis.fetch; // Emscripten 3.1.6 liest die Datei in Node sonst wie im Browser
@@ -23,6 +26,7 @@ test("jede Position der Tabellen stimmt", async () => {
   const decimals = pi.UTF8ToString(pi.ccall("pi_digits", "number", [], []));
   const find = (digits) => pi.ccall("pi_find", "number", ["string"], [digits]);
   assert.equal(find("999999"), 762);
+  assert.equal(PI, decimals.slice(0, PI.length));
 
   for (const [name, first, last, form, slot] of [["lang", 1900, 2030, longForm, longSlot], ["kurz", 2000, 2099, shortForm, shortSlot]]) {
     const buffer = table(name);
@@ -52,4 +56,14 @@ test("Eingabe eines Datums", () => {
   assert.equal(withDots("2610"), "26.10");
   assert.equal(withDots("26.101995"), "26.10.1995");
   assert.equal(withDots("1.2.2000"), "1.2.2000");
+});
+
+test("jeder Schritt der Reihe bringt rund 14 Stellen", () => {
+  assert.deepEqual(STEPS.slice(0, 4).map((step) => agreement(step, PI)), [13, 27, 41, 55]);
+});
+
+test("alle Sprachen haben dieselben Texte", () => {
+  const shape = (value) => (typeof value === "string" ? "" : Array.isArray(value) ? value.map(shape) : Object.entries(value).map(([key, inner]) => [key, shape(inner)]));
+  for (const texts of [TEXTS, STORY])
+    for (const lang of ["en", "fr"]) assert.deepEqual(shape(texts[lang]), shape(texts.de), lang);
 });

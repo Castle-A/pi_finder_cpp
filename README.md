@@ -14,6 +14,18 @@ Die Seite im Ordner `web/` läuft ohne Server und ohne Installation:
 - **Andere Ziffernfolgen:** Der Browser berechnet eine Million Stellen selbst. Es ist derselbe C++-Code, übersetzt in WebAssembly.
 - Deutsch, Englisch und Französisch.
 
+### Die Geschichte dahinter
+
+Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rekord mit 314 Billionen Stellen. Drei Dinge lassen sich ausprobieren:
+
+- **Archimedes:** Ein Regler verdoppelt die Seiten der beiden Vielecke, die den Kreis einsperren.
+- **Chudnovsky:** Jeder Klick rechnet ein Glied der Reihe, also 14 weitere Stellen. Nach drei Schritten ist Ludolph van Ceulen überholt.
+- **Scrollen:** Die Ziffern leuchten auf, so viele, wie die jeweilige Epoche kannte.
+
+Alle Ziffern berechnet der Browser beim Laden selbst (`web/series.js`).
+
+Quellen: [MacTutor, A chronology of π](https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_chronology/), [MacTutor, William Shanks](https://mathshistory.st-andrews.ac.uk/Biographies/Shanks/), [Richard Preston, The Mountains of Pi](https://www2.math.uconn.edu/~glaz/math2720f17/Handouts/Preston_TheMountainsofPi_NYer_2Mar92.pdf), [y-cruncher, Records](https://www.numberworld.org/y-cruncher/records.html), [NASA JPL, How many decimals of pi do we really need?](https://www.jpl.nasa.gov/edu/news/how-many-decimals-of-pi-do-we-really-need/)
+
 ## Kommandozeile
 
 ```bash

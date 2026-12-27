@@ -1,0 +1,259 @@
+/* four thousand years on the same dark ground as the disc */
+.story {
+  padding: clamp(3rem, 8vw, 7rem) var(--side) clamp(4rem, 9vw, 8rem);
+  background: var(--ink);
+  color: var(--light);
+}
+.story h2,
+.ode h2 {
+  max-width: 16ch;
+  font-size: clamp(2.4rem, 6.4vw, 5.25rem);
+}
+#stations {
+  margin-top: clamp(3.5rem, 8vw, 7rem);
+  padding: 0;
+  list-style: none;
+}
+.station {
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+}
+.station + .station {
+  margin-top: clamp(5rem, 11vw, 9rem);
+}
+.who h3 {
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+}
+.when {
+  margin-top: 0.5rem;
+  color: #a9beb2;
+}
+.told p {
+  max-width: 34rem;
+}
+.told .count {
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+.digits {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  /* every line fills the width: more digits, smaller type */
+  font: 600 clamp(0.68rem, 100cqi / (var(--n) * 0.755), 15rem) / 1.25 "Martian Mono", monospace;
+  padding-bottom: 0.12em;
+  color: var(--mark);
+}
+.digits .wrong {
+  color: #6f887b;
+}
+.scale {
+  grid-column: 1 / -1;
+  max-width: 34rem;
+  font-size: 1.25rem;
+}
+/* the digits light up while they are scrolled into view */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .digits {
+      background: linear-gradient(var(--mark) 0 0) no-repeat 0 0 / 100% 100%, #3d574b;
+      background-clip: text;
+      color: transparent;
+      animation: light linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 48%;
+    }
+    @keyframes light {
+      from {
+        background-size: 0% 100%, auto;
+      }
+    }
+  }
+}
+
+.archimedes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  margin-top: 1rem;
+}
+.archimedes svg {
+  width: min(100%, 26rem);
+}
+/* what lies outside the circle in orange, what lies inside the inner polygon in the dark */
+.archimedes .outer {
+  fill: var(--mark);
+}
+.archimedes circle {
+  fill: var(--light);
+}
+.archimedes .inner {
+  fill: #2b4a3e;
+}
+.bounds {
+  margin-bottom: 1.5rem;
+  font: 600 clamp(1.05rem, 5.2vw, 1.9rem) / 1.2 "Martian Mono", monospace;
+}
+.archimedes label {
+  display: block;
+  font-weight: 600;
+}
+.archimedes input {
+  display: block;
+  width: min(100%, 24rem);
+  height: 2.75rem;
+  accent-color: var(--mark);
+  cursor: pointer;
+}
+
+/* the formula, a few steps of it, and how the program shares the work */
+.formula {
+  padding: clamp(4rem, 9vw, 8rem) var(--side);
+}
+.opening,
+.tree {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+}
+.formula h2 {
+  max-width: 14ch;
+}
+.opening p,
+.tree p {
+  max-width: 36rem;
+}
+.opening p {
+  font-size: 1.25rem;
+}
+math {
+  margin: clamp(2.5rem, 6vw, 5rem) 0;
+  font-family: "Familjen Grotesk", math;
+  font-size: clamp(0.8rem, 3.9vw, 2.9rem);
+}
+math .k {
+  font-style: italic;
+}
+.steps {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 0.6rem;
+  background: var(--light);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.25rem 0;
+}
+.buttons button {
+  min-height: 3rem;
+  padding: 0 1.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--light);
+  font: 600 1.05rem/1 "Familjen Grotesk", system-ui, sans-serif;
+  cursor: pointer;
+}
+.buttons #steps-again {
+  background: none;
+  color: var(--ink);
+}
+.buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#steps-said {
+  min-height: 3em;
+  font-weight: 600;
+}
+#steps-digits {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+  font: 500 clamp(0.8rem, 1.5vw, 1.1rem) / 1.6 "Martian Mono", monospace;
+}
+#steps-digits mark {
+  background: var(--mark);
+  color: var(--ink);
+}
+.tree {
+  align-items: center;
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+.tree p {
+  margin-top: 0.8rem;
+}
+.rows > div {
+  display: flex;
+  gap: 0.4rem;
+}
+.rows > div + div {
+  margin-top: 0.4rem;
+}
+.rows i {
+  flex: 1;
+  height: clamp(2.4rem, 5vw, 3.5rem);
+  border-radius: 0.3rem;
+  background: var(--ink);
+}
+.rows > div:nth-child(2) i {
+  background: #2f5344;
+}
+.rows > div:nth-child(3) i {
+  background: #587c6b;
+}
+.rows > div:last-child i {
+  display: grid;
+  place-items: center;
+  background: var(--mark);
+  font: 700 1.9rem/1 "Familjen Grotesk", system-ui, sans-serif;
+}
+
+/* the disc rises again at the end */
+.ode {
+  position: relative;
+  overflow: clip;
+  color: var(--light);
+}
+.ode::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(240vw, 1600px);
+  aspect-ratio: 1;
+  translate: -50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.ode > div {
+  position: relative;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: clamp(6rem, 14vw, 12rem) 1.5rem clamp(3rem, 8vw, 7rem);
+}
+#ode p {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+}
+.ode .end {
+  margin-top: clamp(3rem, 7vw, 6rem);
+  color: var(--mark);
+  font-size: clamp(1.9rem, 5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@media (width >= 56rem) {
+  .station,
+  .opening,
+  .tree,
+  .archimedes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .archimedes {
+    align-items: center;
+  }
+}

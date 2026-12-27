@@ -1,5 +1,8 @@
 import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
 import { Dial } from "./dial.js";
+import { writeHistory } from "./history.js";
+import { writeSteps } from "./steps.js";
+import { STORY } from "./story.js";
 import { LANGS, TEXTS } from "./texts.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -23,7 +26,7 @@ function show(output, lines) {
 }
 
 function write() {
-  const t = TEXTS[lang];
+  const t = { ...TEXTS[lang], ...STORY[lang] };
   document.documentElement.lang = lang;
   document.title = t.title;
   dial.setPoint(lang === "en" ? "." : ",");
@@ -37,6 +40,10 @@ function write() {
       return item;
     }),
   );
+  writeHistory($("#stations"), t, number);
+  writeSteps(t, number);
+  $("#formula").setAttribute("aria-label", t.formulaLabel);
+  $("#ode").replaceChildren(...t.ode.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
   for (const cell of document.querySelectorAll("[data-n]")) cell.textContent = number(Number(cell.dataset.n));
   for (const cell of document.querySelectorAll("[data-p]")) cell.textContent = number(Number(cell.dataset.p), { style: "percent", maximumFractionDigits: cell.dataset.p > 0.999 ? 3 : 1 });
   for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", button.dataset.lang === lang);

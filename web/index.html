@@ -16,6 +16,7 @@
     <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="story.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -44,6 +45,49 @@
         <div class="disc">
           <canvas id="dial" aria-hidden="true"></canvas>
           <div id="date-result" class="result" role="status"></div>
+        </div>
+      </section>
+
+      <section class="story">
+        <h2 data-t="storyTitle"></h2>
+        <p class="lead" data-t="storyLead"></p>
+        <ol id="stations"></ol>
+      </section>
+
+      <section class="formula">
+        <div class="opening">
+          <h2 data-t="formulaTitle"></h2>
+          <p data-t="formulaText"></p>
+        </div>
+        <math id="formula" display="block">
+          <mfrac><mn>1</mn><mi mathvariant="normal">π</mi></mfrac><mo>=</mo><mn>12</mn>
+          <munderover><mo>∑</mo><mrow><mi mathvariant="normal" class="k">k</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover>
+          <mfrac>
+            <mrow><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi mathvariant="normal" class="k">k</mi></msup><mo>(</mo><mn>6</mn><mi mathvariant="normal" class="k">k</mi><mo>)</mo><mo>!</mo><mo>(</mo><mn>13591409</mn><mo>+</mo><mn>545140134</mn><mi mathvariant="normal" class="k">k</mi><mo>)</mo></mrow>
+            <mrow><mo>(</mo><mn>3</mn><mi mathvariant="normal" class="k">k</mi><mo>)</mo><mo>!</mo><msup><mrow><mo>(</mo><mi mathvariant="normal" class="k">k</mi><mo>!</mo><mo>)</mo></mrow><mn>3</mn></msup><msup><mn>640320</mn><mrow><mn>3</mn><mi mathvariant="normal" class="k">k</mi><mo>+</mo><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow>
+          </mfrac>
+        </math>
+        <div class="steps">
+          <h3 data-t="tryTitle"></h3>
+          <p class="buttons">
+            <button type="button" data-steps="1" data-t="step"></button>
+            <button type="button" data-steps="10" data-t="steps"></button>
+            <button type="button" id="steps-again" data-t="again"></button>
+          </p>
+          <p id="steps-said" role="status"></p>
+          <p id="steps-digits" aria-hidden="true"></p>
+        </div>
+        <div class="tree">
+          <div>
+            <h3 data-t="treeTitle"></h3>
+            <p data-t="treeText"></p>
+          </div>
+          <div class="rows" aria-hidden="true">
+            <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div><i></i><i></i><i></i><i></i></div>
+            <div><i></i><i></i></div>
+            <div><i>π</i></div>
+          </div>
         </div>
       </section>
 
@@ -84,6 +128,14 @@
             <h3 data-t="limitTitle"></h3>
             <p data-t="limitText"></p>
           </div>
+        </div>
+      </section>
+
+      <section class="ode">
+        <div>
+          <h2 data-t="odeTitle"></h2>
+          <div id="ode"></div>
+          <p class="end" data-t="odeEnd"></p>
         </div>
       </section>
     </main>
