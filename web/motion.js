@@ -30,11 +30,11 @@ function add(mover) {
 
 /**
  * A drawing on a canvas. `draw(pen, width, height, seconds)` paints one frame.
- * `still`: the moment that is shown when nothing may move.
+ * `still()`: the moment that is shown when nothing may move.
  */
-export function scene(canvas, draw, { still = 0, prepare } = {}) {
+export function scene(canvas, draw, { still, prepare }) {
   const pen = canvas.getContext("2d");
-  let time = paused ? still : 0, last = 0, frame = 0, width = 0, height = 0;
+  let time = paused ? still() : 0, last = 0, frame = 0, width = 0, height = 0;
   const paint = () => width && draw(pen, width, height, time);
   const step = (now) => {
     time += Math.min(now - last, 100) / 1000;
@@ -66,7 +66,7 @@ export function scene(canvas, draw, { still = 0, prepare } = {}) {
   });
   return {
     restart() {
-      time = paused ? still : 0;
+      time = paused ? still() : 0;
       paint();
     },
     remove() {

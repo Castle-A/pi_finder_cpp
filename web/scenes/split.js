@@ -72,5 +72,5 @@ export function split(canvas, line) {
       }
     }
     line(current);
-  }, { still: END - 0.5 });
+  }, { still: () => END - 0.5 });
 }

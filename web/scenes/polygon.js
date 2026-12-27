@@ -58,5 +58,5 @@ export function polygon(canvas, show) {
     pen.fillStyle = "#335a4a";
     shape((angle) => inner(sides, angle));
     pen.restore();
-  }, { still: STAGE * 1.9 });
+  }, { still: () => STAGE * 1.9 });
 }

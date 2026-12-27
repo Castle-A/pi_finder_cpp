@@ -101,5 +101,5 @@ export function calendar(canvas, { load, tell, labels }) {
       pen.fillText(label, start, y + 1);
       pen.globalAlpha = 1;
     }
-  }, { still: END - 1, prepare: () => prepare().then(() => film.restart(), () => {}) });
+  }, { still: () => END - 1, prepare: () => prepare().then(() => film.restart(), () => {}) });
 }
