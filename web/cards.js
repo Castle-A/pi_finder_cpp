@@ -47,6 +47,9 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
   };
 }
 
+/** The birthday as a question to somebody else. */
+export const inviteCard = (card, { say }) => ({ ...card, title: say("cardInvite") });
+
 /** What they say about two days, as entries of listDays(). Their sound is one date after the other. */
 export function pairCard(buffer, pair, { say, number, distance }) {
   const [a, b] = inOrder(pair);

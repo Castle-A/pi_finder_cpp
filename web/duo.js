@@ -1,17 +1,18 @@
 import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
 import { inOrder, written } from "./days.js";
-import { readLink, writeLink } from "./link.js";
+import { isDuo, readLink, writeLink } from "./link.js";
 
 const $ = (selector) => document.querySelector(selector);
 
 /**
  * Two people compare their days. The first sends a link, the second opens it, adds a day,
- * and can send the result back. `list` loads all days, `share` opens the picture of both.
+ * and can send the result back. `list` loads all days, `share` opens the picture of both, `enclose` draws the one that goes with the link.
  */
-export function startDuo({ say, number, distance, language, list, share }) {
+export function startDuo({ say, number, distance, language, list, share, enclose }) {
   const window = $("#duo"), input = $("#duo-date");
   /** One or two days, as entries of listDays(). */
   let people = [];
+  let enclosed; // the picture for the link, drawn beforehand: the share menu only opens right after a tap
   let guest = false; // the first day came with a link, and the own one is still missing
 
   const told = (day) => say("duoPlace", { date: written(day), position: number(day.position) });
@@ -43,11 +44,19 @@ export function startDuo({ say, number, distance, language, list, share }) {
     $("#duo-note").textContent = problem || (guest ? "" : say("duoInside"));
   }
 
+  async function draw() {
+    enclosed = undefined;
+    const who = people;
+    const made = await enclose(who).catch(() => undefined);
+    if (who === people) enclosed = made;
+  }
+
   function open(who, invited = false) {
     [people, guest] = [who, invited];
     input.value = "";
     input.setAttribute("aria-invalid", false);
     write();
+    if (!guest) draw();
     if (!window.open) window.showModal();
   }
 
@@ -67,15 +76,20 @@ export function startDuo({ say, number, distance, language, list, share }) {
     people = [people[0], day];
     guest = false;
     write();
+    draw();
   });
 
   $("#duo-send").addEventListener("click", async () => {
-    const url = new URL(`?lang=${language()}${writeLink(people)}`, location.href).href;
+    const url = new URL(`${language()}/duo/${writeLink(people)}`, document.baseURI).href;
     const gap = people.length === 2 && Math.abs(people[0].position - people[1].position);
     const order = inOrder(people).map((day, i) => say(i ? "pairTwo" : "pairOne", { date: written(day), position: number(day.position) }));
     const text = gap ? [say("duoReplyText", { digits: number(gap) }), ...order].join("\n") : say(people.length === 2 ? "gapSame" : "inviteText");
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url });
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        // the link is part of the text, so that it stays with the picture
+        const together = { text: `${text}\n${url}`, files: enclosed ? [enclosed] : [] };
+        return await navigator.share(enclosed && navigator.canShare?.(together) ? together : { text, url });
+      }
       await navigator.clipboard.writeText(`${text}\n${url}`);
       write(say("duoCopied"));
     } catch (error) {
@@ -90,12 +104,12 @@ export function startDuo({ say, number, distance, language, list, share }) {
   $("#duo-close").addEventListener("click", () => window.close());
   window.addEventListener("click", (event) => event.target === window && window.close());
   window.addEventListener("close", () => {
-    if (location.hash.startsWith("#duo=")) history.replaceState(null, "", location.pathname + location.search);
+    if (isDuo(location.hash)) history.replaceState(null, "", `${language()}/`);
   });
 
   /** A link was opened: with one day it is an invitation, with two it is the answer. */
   async function arrive() {
-    if (!location.hash.startsWith("#duo=")) return;
+    if (!isDuo(location.hash)) return;
     const who = readLink(location.hash, await list().catch(() => []));
     if (who.length) open(who, who.length === 1);
   }

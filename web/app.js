@@ -1,22 +1,25 @@
 import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
-import { birthdayCard, pairCard } from "./cards.js";
-import { listDays } from "./days.js";
+import { birthdayCard, inviteCard, pairCard } from "./cards.js";
+import { listDays, written } from "./days.js";
 import { Dial } from "./dial.js";
 import { startDuo } from "./duo.js";
 import { EXTRAS } from "./extras.js";
 import { writeHistory } from "./history.js";
 import "./install.js";
 import { listen, silence } from "./listen.js";
+import { isDuo } from "./link.js";
 import { lottie } from "./motion.js";
 import { showSearch, startCalendar, startRace } from "./program.js";
-import { openShare } from "./share.js";
+import { openShare, picture } from "./share.js";
 import { writeSteps } from "./steps.js";
 import { STORY } from "./story.js";
 import { LANGS, TEXTS } from "./texts.js";
 
 const $ = (selector) => document.querySelector(selector);
 const dial = new Dial($("#dial"));
-const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages.map((l) => l.slice(0, 2))];
+// the address changes with the language, the files stay where they are
+if (!$("base")) document.head.append(Object.assign(document.createElement("base"), { href: new URL("./", import.meta.url).href }));
+const wanted = [new URLSearchParams(location.search).get("lang"), document.documentElement.dataset.page, ...navigator.languages.map((l) => l.slice(0, 2))];
 let lang = wanted.find((l) => LANGS.includes(l)) ?? "en";
 let calendar, writeRace;
 /** Last message of each output, so that a change of language can write it again. */
@@ -41,6 +44,8 @@ function show(output, lines) {
 function write() {
   const t = { ...TEXTS[lang], ...STORY[lang], ...EXTRAS[lang] };
   document.documentElement.lang = lang;
+  // every language has its own address, so that a copied link shows its preview in that language
+  history.replaceState(null, "", `${lang}/${isDuo(location.hash) ? `duo/${location.hash}` : ""}`);
   document.title = t.title;
   dial.setPoint(point());
   $('meta[name="description"]').content = t.description;
@@ -64,7 +69,6 @@ function write() {
 for (const button of document.querySelectorAll("[data-lang]"))
   button.addEventListener("click", () => {
     lang = button.dataset.lang;
-    history.replaceState(null, "", `?lang=${lang}${location.hash}`);
     write();
   });
 
@@ -181,6 +185,13 @@ write();
 writeRace = startRace(words);
 const table = () => load().then(([long]) => long);
 const sharePair = async (days) => openShare(pairCard(await table(), days, words), words);
-const duo = startDuo({ ...words, list: async () => listDays(await table()), share: sharePair });
+/** The picture that goes with a link: the own day in an invitation, both days in the answer. */
+const enclose = async (people) => {
+  const long = await table();
+  if (people.length === 2) return picture(pairCard(long, people, words), "map");
+  const born = parseDate(written(people[0]));
+  return picture(inviteCard(birthdayCard(long, born, readEntry(long, longSlot(born)), { ...words, point: point() }), words), "wheel");
+};
+const duo = startDuo({ ...words, list: async () => listDays(await table()), share: sharePair, enclose });
 $("#duo-open").addEventListener("click", async () => duo(listDays(await table())[longSlot(found)]));
 calendar = startCalendar(table, { ...words, share: sharePair, duo });

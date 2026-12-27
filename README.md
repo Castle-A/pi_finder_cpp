@@ -29,7 +29,7 @@ Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rek
 ### Teilen, hören, mitnehmen
 
 - **Bild oder Film zum Teilen:** acht Motive, vier mit Datum (Rad, Ziffern, Karte, Welle) und vier, die nur die Position zeigen (Plakat, Strecke, Platte, Punkte), in drei Farben und vier Formaten: 9:16 für Story, Status, Reels und TikTok, 4:5 für Instagram, Facebook und LinkedIn, 1:1 für WhatsApp, 16:9 für X und YouTube. In 9:16 bleiben Titel, Datum und Zahl dort, wo die Apps keine Knöpfe darüberlegen. Alles wird im Browser gezeichnet (`web/share.js`, `web/cards/`). Als Film dauert jedes Motiv acht Sekunden, mit oder ohne Ton. Die MP4-Datei entsteht ebenfalls im Browser (`web/film.js`).
-- **Zu zweit:** Der Knopf „Mit Freunden vergleichen“ steht direkt unter dem Ergebnis. Der Link enthält das eigene Datum, wer ihn öffnet, gibt den eigenen Tag ein, sieht den Abstand in π und welches Datum zuerst kommt, und kann das Ergebnis zurückschicken (`web/duo.js`, `web/link.js`). Die Daten stehen hinter dem `#`. Dieser Teil einer Adresse wird nie an den Server geschickt.
+- **Zu zweit:** Der Knopf „Mit Freunden vergleichen“ steht direkt unter dem Ergebnis. Der Link enthält das eigene Datum, wer ihn öffnet, gibt den eigenen Tag ein, sieht den Abstand in π und welches Datum zuerst kommt, und kann das Ergebnis zurückschicken (`web/duo.js`, `web/link.js`). Die Daten stehen hinter dem `#`. Dieser Teil einer Adresse wird nie an den Server geschickt. Auf dem Handy geht ein Bild mit dem eigenen Tag mit, die Antwort zeigt beide. Es entsteht im Browser. Die Vorschau des Links hat jede Sprache für sich (`tools/pages.mjs`, `web/og/`).
 - **Anhören:** Kein Ton ist ausgesucht. Die Ziffern selbst sind die Schallwelle, 48.000 pro Sekunde: So schnell gelesen rauscht π. Dann wird das Datum gefangen und wiederholt. Das Lesetempo halbiert sich etwa alle 0,3 Sekunden, der Ton fällt von 6.000 Hz (48.000 Ziffern pro Sekunde durch 8 Ziffern), bis er in seine acht Ziffern zerfällt (`web/wave.js`).
 - **Als App:** Die Seite lässt sich installieren und läuft nach dem ersten Besuch ohne Verbindung (`web/sw.js`).
 
@@ -118,6 +118,7 @@ ctest --test-dir build --output-on-failure
 
 ```bash
 web/build.sh                          # braucht Emscripten, curl und m4
+node tools/pages.mjs                  # je Sprache eine Seite mit eigener Vorschau
 node --test tests/web.test.mjs
 python3 -m http.server -d web
 ```

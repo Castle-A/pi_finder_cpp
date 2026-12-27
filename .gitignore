@@ -15,3 +15,6 @@ cmake-build-*/
 build-web/
 web/pi.js
 web/pi.wasm
+web/de/
+web/en/
+web/fr/

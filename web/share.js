@@ -79,12 +79,23 @@ async function file() {
   return new File([blob], nameOf("png"), { type: "image/png" });
 }
 
+const loadFonts = () => Promise.all(['700 40px "Familjen Grotesk"', '500 40px "Familjen Grotesk"', '600 40px "Martian Mono"'].map((font) => document.fonts.load(font)));
+
+/** One design as a picture for a message, without the window. */
+export async function picture(card, design) {
+  await loadFonts();
+  const canvas = document.createElement("canvas"), { width, height } = FORMATS.square;
+  [canvas.width, canvas.height] = [width, height];
+  DESIGNS[design](canvas.getContext("2d"), FORMATS.square, card, COLOURS.forest, Infinity);
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+  return new File([blob], "pi.png", { type: "image/png" });
+}
+
 /** Opens the window with the designs that suit `next`: see `designs` in cards.js. */
 export async function openShare(next, words) {
   content = next;
   say = words.say;
-  const fonts = ['700 40px "Familjen Grotesk"', '500 40px "Familjen Grotesk"', '600 40px "Martian Mono"'].map((font) => document.fonts.load(font));
-  const [films] = await Promise.all([canFilm(), ...fonts]);
+  const [films] = await Promise.all([canFilm(), loadFonts()]);
   $("#kinds").hidden = !films;
   if (!films) choice.kind = "still";
   $("#share").showModal();
@@ -131,7 +142,7 @@ $("#card-send").addEventListener("click", async () => {
     if (navigator.canShare?.({ files })) return await navigator.share({ files });
     // this browser only shares links: the picture is saved, and the address of the page goes out
     save();
-    await navigator.share({ title: content.title, url: new URL("./", location.href).href });
+    await navigator.share({ title: content.title, url: location.href });
   } catch (error) {
     if (error.name !== "AbortError") save();
   }

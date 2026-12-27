@@ -21,6 +21,8 @@ jobs:
           key: gmp-${{ hashFiles('web/build.sh') }}
       - name: WebAssembly bauen
         run: web/build.sh
+      - name: Seiten je Sprache
+        run: node tools/pages.mjs
       - name: Tests
         run: node --test tests/web.test.mjs
       - uses: actions/upload-pages-artifact@v4

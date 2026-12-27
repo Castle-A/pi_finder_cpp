@@ -91,6 +91,8 @@ export const EXTRAS = {
     cardOrder: "Zuerst Position {first}, dann {second}",
     pairOne: "Zuerst der {date}, Position {position}",
     pairTwo: "Dann der {date}, Position {position}",
+    cardInvite: "Mein Tag steht in\u00a0π. Und deiner?",
+    inviteAbout: "Öffne den Link, gib dein Geburtsdatum ein und sieh, wie weit wir auseinanderliegen.",
   },
   en: {
     shareOpen: "Share a picture or film",
@@ -183,6 +185,8 @@ export const EXTRAS = {
     cardOrder: "First position {first}, then {second}",
     pairOne: "First {date}, position {position}",
     pairTwo: "Then {date}, position {position}",
+    cardInvite: "My day is in\u00a0π. And yours?",
+    inviteAbout: "Open the link, enter your date of birth and see how far apart we are.",
   },
   fr: {
     shareOpen: "Partager en image ou vidéo",
@@ -275,5 +279,7 @@ export const EXTRAS = {
     cardOrder: "D’abord la position {first}, puis {second}",
     pairOne: "D’abord le {date}, position {position}",
     pairTwo: "Puis le {date}, position {position}",
+    cardInvite: "Mon jour est dans\u00a0π. Et le tien\u00a0?",
+    inviteAbout: "Ouvre le lien, écris ta date de naissance et vois ce qui nous sépare.",
   },
 };

@@ -103,11 +103,22 @@ test("im Wettlauf gehen beide Suchen ehrlich vor", () => {
 test("ohne Verbindung fehlt keine Datei", () => {
   const web = new URL("../web/", import.meta.url);
   const listed = readFileSync(new URL("sw.js", web), "utf8").match(/const FILES = \[([^\]]*)\]/)[1].match(/"[^"]+"/g).map((name) => name.slice(1, -1));
-  const optional = /^(anim|fonts\/LICENSE|icons\/(512|maskable)|build\.sh|og\.png|sw\.js|index\.html)/;
+  const optional = /^(anim|fonts\/LICENSE|icons\/(512|maskable)|build\.sh|og\/|(de|en|fr)\/|sw\.js|index\.html)/;
   const files = readdirSync(web, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
     .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, "/").split("/web/")[1]);
   assert.deepEqual(files.filter((name) => !optional.test(name) && !listed.includes(name)), []);
   assert.deepEqual(listed.filter((name) => name !== "./" && !existsSync(new URL(name, web))), []);
+});
+
+test("jede Sprache hat ihre eigene Vorschau", () => {
+  for (const lang of ["de", "en", "fr"])
+    for (const [path, name, title] of [[`${lang}/`, lang, TEXTS[lang].title], [`${lang}/duo/`, `${lang}-duo`, EXTRAS[lang].inviteText]]) {
+      const html = readFileSync(new URL(`../web/${path}index.html`, import.meta.url), "utf8");
+      const meta = (key) => html.match(new RegExp(`og:${key}" content="([^"]*)"`))[1];
+      assert.equal(meta("title"), title);
+      assert.ok(html.includes(`<html lang="${lang}"`) && meta("url").endsWith(`/pi_finder_cpp/${path}`));
+      assert.ok(existsSync(new URL(`../web/og/${name}.png`, import.meta.url)) && meta("image").endsWith(`/og/${name}.png`));
+    }
 });
 
 test("der Klang besteht nur aus den Ziffern", () => {
