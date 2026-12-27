@@ -71,6 +71,13 @@ date.addEventListener("input", (event) => {
   if (!event.inputType?.startsWith("delete")) date.value = withDots(date.value);
 });
 
+for (const button of document.querySelectorAll("[data-date]"))
+  button.addEventListener("click", () => {
+    date.value = button.dataset.date;
+    $("#date-form").requestSubmit();
+  });
+
+const BILLION = 1_000_000_000;
 let latest = 0;
 $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -85,13 +92,13 @@ $("#date-form").addEventListener("submit", async (event) => {
     const [long, short] = await load();
     const hit = readEntry(long, longSlot(born));
     const quick = readEntry(short, shortSlot(born));
-    const digits = hit ? longForm(born) : shortForm(born);
-    await dial.turnTo({ digits, ...(hit ?? quick) });
+    await dial.turnTo({ digits: longForm(born), ...hit });
     if (turn !== latest) return;
     show("date", () => [
-      hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
-      hit ? say("distance", { distance: distance(hit.position) }) : say("rare"),
-      say(hit && quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
+      say("found", { position: number(hit.position) }),
+      hit.position > BILLION && say("late"),
+      say("distance", { distance: distance(hit.position) }),
+      say(quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
     ]);
   } catch {
     if (turn === latest) show("date", () => [say("offline")]);

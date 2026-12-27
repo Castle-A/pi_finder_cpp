@@ -134,6 +134,24 @@ h1 {
   margin-top: 0.7rem;
   color: var(--soft);
 }
+.exceptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.1rem;
+  margin-top: 0.4rem;
+}
+.exceptions button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 1.125rem/1 "Familjen Grotesk", system-ui, sans-serif;
+  text-decoration: underline 2px var(--mark);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
 
 @media (width < 23rem) {
   .field input {
