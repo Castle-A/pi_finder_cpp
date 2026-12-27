@@ -28,7 +28,7 @@ inline const char* const USAGE =
     "Rückgabewert: 0 gefunden, 1 nicht gefunden, 2 falsche Eingabe.\n";
 
 constexpr std::size_t MIN_DIGITS = 1'000;
-constexpr std::size_t MAX_DIGITS = 2'000'000'000;
+constexpr std::size_t MAX_DIGITS = 1'000'000'000;
 
 inline Date date_or_throw(const std::string& text) {
     if (const auto date = parse_date(text)) return *date;

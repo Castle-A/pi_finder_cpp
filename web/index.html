@@ -35,8 +35,8 @@
             <button type="submit" data-t="search">Search</button>
           </form>
           <p class="privacy" data-t="privacy"></p>
-          <p class="exceptions">
-            <span data-t="rareDates"></span>
+          <p class="missing">
+            <span data-t="missingDates"></span>
             <button type="button" data-date="18.09.1947">18.09.1947</button>
             <button type="button" data-date="28.06.1971">28.06.1971</button>
           </p>
@@ -65,19 +65,25 @@
       <section class="how">
         <h2 data-t="howTitle"></h2>
         <ul id="how"></ul>
-        <div class="odds">
-          <h3 id="odds" data-t="oddsTitle"></h3>
-          <table aria-labelledby="odds">
-            <thead>
-              <tr><th scope="col" data-t="oddsDigits"></th><th scope="col" data-t="oddsChance"></th></tr>
-            </thead>
-            <tbody>
-              <tr><td data-n="100000"></td><td data-p="0.001"></td></tr>
-              <tr><td data-n="10000000"></td><td data-p="0.0952"></td></tr>
-              <tr><td data-n="100000000"></td><td data-p="0.632"></td></tr>
-              <tr><td data-n="1000000000"></td><td data-p="0.99995"></td></tr>
-            </tbody>
-          </table>
+        <div class="facts">
+          <div class="odds">
+            <h3 id="odds" data-t="oddsTitle"></h3>
+            <table aria-labelledby="odds">
+              <thead>
+                <tr><th scope="col" data-t="oddsDigits"></th><th scope="col" data-t="oddsChance"></th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-n="100000"></td><td data-p="0.001"></td></tr>
+                <tr><td data-n="10000000"></td><td data-p="0.0952"></td></tr>
+                <tr><td data-n="100000000"></td><td data-p="0.632"></td></tr>
+                <tr><td data-n="1000000000"></td><td data-p="0.99995"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="limit">
+            <h3 data-t="limitTitle"></h3>
+            <p data-t="limitText"></p>
+          </div>
         </div>
       </section>
     </main>

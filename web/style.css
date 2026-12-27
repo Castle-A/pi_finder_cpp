@@ -134,14 +134,19 @@ h1 {
   margin-top: 0.7rem;
   color: var(--soft);
 }
-.exceptions {
+.missing {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1.1rem;
   margin-top: 0.4rem;
 }
-.exceptions button {
+@media (width < 30rem) {
+  .missing span {
+    width: 100%;
+  }
+}
+.missing button {
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -257,9 +262,14 @@ h3 {
   max-width: 30rem;
   margin-top: 0.6rem;
 }
-.odds {
-  max-width: 46rem;
+.facts {
+  display: grid;
+  gap: 3rem clamp(2rem, 6vw, 6rem);
   margin-top: clamp(3rem, 6vw, 5rem);
+}
+.limit p {
+  max-width: 34rem;
+  margin-top: 1rem;
 }
 table {
   width: 100%;
@@ -307,5 +317,8 @@ footer a {
   }
   #how {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .facts {
+    grid-template-columns: 3fr 2fr;
   }
 }

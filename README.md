@@ -61,6 +61,16 @@ Verhalten sich die Ziffern wie Zufall, steht eine Folge aus acht Ziffern mit die
 
 Nachgezählt: In der ersten Milliarde stehen 47.845 der 47.847 Tage von 1900 bis 2030. Es fehlen nur der 18.09.1947 und der 28.06.1971. In der Kurzform TTMMJJ steht jeder Tag schon in den ersten 13 Millionen Stellen.
 
+## Wo Schluss ist
+
+| Stellen | Zeit auf vier Kernen | Arbeitsspeicher |
+| --: | --: | --: |
+| 100.000.000 | 1 Minute | 1 GB |
+| 1.000.000.000 | 16 Minuten | rund 10 GB |
+| 2.000.000.000 | abgebrochen | über 14 GB |
+
+Die zweite Milliarde hätte die beiden fehlenden Tage sehr wahrscheinlich enthalten. Der Speicher ist die Grenze: Beim Zusammenfassen der Reihe wachsen Zähler und Nenner, und jede große Multiplikation braucht zusätzlich Platz für Zwischenwerte. Weiter ginge es mit gekürzten gemeinsamen Faktoren oder mit Zwischenwerten auf der Festplatte.
+
 ## So funktioniert es
 
 1. **Berechnen** (`src/chudnovsky.hpp`): Jedes Glied der Reihe liefert rund 14 Stellen. Binäres Aufteilen fasst die Glieder paarweise zusammen, mehrere Threads rechnen parallel. GMP übernimmt nur die Rechnung mit großen Zahlen. Zehn Millionen Stellen brauchen auf vier Kernen 4,5 Sekunden, MPFR braucht auf demselben Rechner 12,8.
@@ -87,7 +97,7 @@ node --test tests/web.test.mjs
 python3 -m http.server -d web
 ```
 
-Die Tabellen neu erzeugen (etwa 5 GB Arbeitsspeicher):
+Die Tabellen neu erzeugen (rund 10 GB Arbeitsspeicher, 16 Minuten auf vier Kernen):
 
 ```bash
 ./build/pi_finder --folge 0 --stellen 1000000000 --datei pi.txt
