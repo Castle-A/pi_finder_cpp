@@ -68,6 +68,12 @@ p {
   font-family: inherit;
   cursor: pointer;
 }
+.langs #pause {
+  margin-right: auto;
+  margin-left: calc(var(--side) - 1rem);
+  padding: 0;
+  font-weight: 500;
+}
 .langs [aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 3px;
@@ -217,6 +223,12 @@ h1 {
   font-size: 1.2rem;
 }
 
+#cake {
+  width: 9rem;
+  aspect-ratio: 1;
+  margin: 1.5rem auto 0;
+}
+
 .other,
 .how {
   padding: clamp(4rem, 9vw, 8rem) var(--side);
@@ -248,19 +260,8 @@ h2 {
   font-size: 1.25rem;
   font-weight: 600;
 }
-#how {
-  display: grid;
-  gap: 2rem clamp(2rem, 4vw, 4rem);
-  margin-top: 2.5rem;
-  padding: 0;
-  list-style: none;
-}
 h3 {
   font-size: 1.5rem;
-}
-#how p {
-  max-width: 30rem;
-  margin-top: 0.6rem;
 }
 .facts {
   display: grid;
@@ -314,9 +315,6 @@ footer a {
   .other {
     grid-template-columns: 1fr 1fr;
     align-items: center;
-  }
-  #how {
-    grid-template-columns: repeat(3, 1fr);
   }
   .facts {
     grid-template-columns: 3fr 2fr;

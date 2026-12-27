@@ -1,7 +1,7 @@
 importScripts("pi.js");
 
 const DIGITS = 1_000_000;
-const NEIGHBOURS = 9;
+const NEIGHBOURS = 14;
 let ready;
 
 /** Computes the first million digits of π once, in the visitor's browser. */

@@ -1,6 +1,8 @@
 import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
 import { Dial } from "./dial.js";
 import { writeHistory } from "./history.js";
+import { isPaused, lottie, setPaused } from "./motion.js";
+import { showSearch, startCalendar } from "./program.js";
 import { writeSteps } from "./steps.js";
 import { STORY } from "./story.js";
 import { LANGS, TEXTS } from "./texts.js";
@@ -33,15 +35,9 @@ function write() {
   $('meta[name="description"]').content = t.description;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t[node.dataset.t];
   $("#date").placeholder = t.datePlaceholder;
-  $("#how").replaceChildren(
-    ...t.how.map(([title, text]) => {
-      const item = document.createElement("li");
-      item.append(Object.assign(document.createElement("h3"), { textContent: title }), Object.assign(document.createElement("p"), { textContent: text }));
-      return item;
-    }),
-  );
   writeHistory($("#stations"), t, number);
   writeSteps(t, number);
+  $("#pause").textContent = isPaused() ? t.play : t.pause;
   $("#formula").setAttribute("aria-label", t.formulaLabel);
   $("#ode").replaceChildren(...t.ode.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
   for (const cell of document.querySelectorAll("[data-n]")) cell.textContent = number(Number(cell.dataset.n));
@@ -85,6 +81,7 @@ for (const button of document.querySelectorAll("[data-date]"))
   });
 
 let latest = 0;
+let cake;
 $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const turn = ++latest;
@@ -101,6 +98,10 @@ $("#date-form").addEventListener("submit", async (event) => {
     const digits = hit ? longForm(born) : shortForm(born);
     await dial.turnTo({ digits, ...(hit ?? quick) });
     if (turn !== latest) return;
+    cake?.();
+    $("#cake").replaceChildren();
+    $("#cake").hidden = !hit;
+    cake = hit && lottie($("#cake"), "cake", { loop: false });
     show("date", () => [
       hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
       ...(hit ? [say("distance", { distance: distance(hit.position) })] : [say("rare"), say("why")]),
@@ -120,15 +121,23 @@ $("#other-form").addEventListener("submit", (event) => {
   $("#other").setAttribute("aria-invalid", !right);
   if (!right) return show("other", () => [say("wrongDigits")]);
   worker ??= new Worker("worker.js");
-  worker.onmessage = ({ data }) =>
+  worker.onmessage = ({ data }) => {
+    if (data.position) showSearch(data.digits, data.before, data.after);
     show("other", () => [
       data.failed
         ? say("failed")
         : say(data.position ? "otherFound" : "otherMissing", { digits: data.digits, position: number(data.position ?? 0), seconds: number(data.seconds, { maximumFractionDigits: 1 }) }),
     ]);
+  };
   worker.onerror = () => show("other", () => [say("failed")]);
   show("other", () => [say("computing")]);
   worker.postMessage(digits);
 });
 
+$("#pause").addEventListener("click", () => {
+  setPaused(!isPaused());
+  $("#pause").textContent = STORY[lang][isPaused() ? "play" : "pause"];
+});
+
 write();
+startCalendar(() => load().then(([long]) => long), number);

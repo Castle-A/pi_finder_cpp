@@ -1,0 +1,20 @@
+The animations in this folder come from https://lottiefiles.com and are used under the
+Lottie Simple License (FL 9.13.21), https://lottiefiles.com/page/license
+Changes: recoloured to the palette of this page, numbers rounded, names of layers removed.
+The changed files stay under the same license.
+
+eye.json       "Eye of Horus" by hjk8q9yebdvhbwyc
+compass.json   "Precision" by mograph
+sphere.json    "Platonic loader animation" by h8oesuxbxi
+lamp.json      "Candles stand" by vishalsehgal
+planets.json   "Mini Solar System" by ashraf
+swords.json    "Swords Attack" by altdvmpnuhrdpuo6
+quill.json     "notes" by 73o9ezbffd5bqaua
+pencil.json    "Pencil Drawing" by animoox
+cabinets.json  "Data Center" by dtbcsdwmdd
+machine.json   "Running Server" by 268928
+server.json    "Data center" by Alexander.Plaksin
+cake.json      "#0101J_S_07", author not named
+
+../lottie.js is lottie-web 5.13.0 (light build), MIT License, Copyright (c) 2015 Bodymovin
+https://github.com/airbnb/lottie-web

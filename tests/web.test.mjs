@@ -6,6 +6,8 @@ import test from "node:test";
 import { agreement, PI, STEPS } from "../web/series.js";
 import { STORY } from "../web/story.js";
 import { TEXTS } from "../web/texts.js";
+import { CODE } from "../web/code.js";
+import { trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
 
 delete globalThis.fetch; // Emscripten 3.1.6 liest die Datei in Node sonst wie im Browser
@@ -66,4 +68,19 @@ test("alle Sprachen haben dieselben Texte", () => {
   const shape = (value) => (typeof value === "string" ? "" : Array.isArray(value) ? value.map(shape) : Object.entries(value).map(([key, inner]) => [key, shape(inner)]));
   for (const texts of [TEXTS, STORY])
     for (const lang of ["en", "fr"]) assert.deepEqual(shape(texts[lang]), shape(texts.de), lang);
+});
+
+test("der gezeigte C++-Code steht so in den Quelldateien", () => {
+  for (const { file, lines } of Object.values(CODE)) {
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    for (const line of lines) assert.ok(source.includes(line), `${file}: ${line}`);
+  }
+});
+
+test("die Animation der Suche findet dieselbe Stelle und liest jede Ziffer einmal", () => {
+  for (const digits of ["999983", "999999", "1", "26535"]) {
+    const { steps, found } = trace(digits, PI);
+    assert.equal(found, PI.indexOf(digits) + digits.length - 1);
+    assert.equal(steps.filter((step) => step.kind !== "fall").length, found + 1);
+  }
 });

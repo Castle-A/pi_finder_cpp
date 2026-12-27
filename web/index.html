@@ -23,6 +23,7 @@
     <main>
       <section class="hero">
         <div class="langs">
+          <button type="button" id="pause"></button>
           <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
           <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
           <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
@@ -44,7 +45,10 @@
         </div>
         <div class="disc">
           <canvas id="dial" aria-hidden="true"></canvas>
-          <div id="date-result" class="result" role="status"></div>
+          <div class="result">
+            <div id="date-result" role="status"></div>
+            <div id="cake" aria-hidden="true" hidden></div>
+          </div>
         </div>
       </section>
 
@@ -77,16 +81,14 @@
           <p id="steps-said" role="status"></p>
           <p id="steps-digits" aria-hidden="true"></p>
         </div>
-        <div class="tree">
+        <div class="program">
           <div>
-            <h3 data-t="treeTitle"></h3>
-            <p data-t="treeText"></p>
+            <h2 data-t="splitTitle"></h2>
+            <p data-t="splitText"></p>
           </div>
-          <div class="rows" aria-hidden="true">
-            <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div><i></i><i></i><i></i><i></i></div>
-            <div><i></i><i></i></div>
-            <div><i>π</i></div>
+          <div class="machine">
+            <canvas id="split" aria-hidden="true"></canvas>
+            <figure data-code="split"></figure>
           </div>
         </div>
       </section>
@@ -104,11 +106,29 @@
           </form>
           <div id="other-result" class="answer" role="status"></div>
         </div>
+        <div class="program">
+          <div>
+            <h2 data-t="searchTitle"></h2>
+            <p data-t="searchText"></p>
+          </div>
+          <div class="machine">
+            <canvas id="search" aria-hidden="true"></canvas>
+            <figure data-code="search"></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="calendar">
+        <h2 data-t="calendarTitle"></h2>
+        <p data-t="calendarText"></p>
+        <p class="counter"><span><b id="calendar-read">0</b> <span data-t="calendarRead"></span></span> <span><b id="calendar-found">0</b> <span data-t="calendarFound"></span> <span id="calendar-all"></span></span></p>
+        <canvas id="calendar" aria-hidden="true"></canvas>
+        <p class="years" aria-hidden="true"><span>1900</span><span>2030</span></p>
+        <figure data-code="calendar"></figure>
       </section>
 
       <section class="how">
-        <h2 data-t="howTitle"></h2>
-        <ul id="how"></ul>
+        <h2 data-t="limitTitle"></h2>
         <div class="facts">
           <div class="odds">
             <h3 id="odds" data-t="oddsTitle"></h3>
@@ -125,7 +145,6 @@
             </table>
           </div>
           <div class="limit">
-            <h3 data-t="limitTitle"></h3>
             <p data-t="limitText"></p>
           </div>
         </div>
@@ -142,6 +161,7 @@
     <footer>
       <a href="https://github.com/Castle-A/pi_finder_cpp" data-t="code">Source code on GitHub</a>
       <a href="https://www.castle-a.com">castle-a.com</a>
+      <a href="https://github.com/Castle-A/pi_finder_cpp/blob/main/web/anim/LICENSE.txt" data-t="films"></a>
     </footer>
   </body>
 </html>

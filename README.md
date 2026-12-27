@@ -16,11 +16,15 @@ Die Seite im Ordner `web/` läuft ohne Server und ohne Installation:
 
 ### Die Geschichte dahinter
 
-Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rekord mit 314 Billionen Stellen. Drei Dinge lassen sich ausprobieren:
+Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rekord mit 314 Billionen Stellen. Dazu zeigt sie das Programm bei der Arbeit:
 
-- **Archimedes:** Ein Regler verdoppelt die Seiten der beiden Vielecke, die den Kreis einsperren.
+- **Geschichte:** Elf Stationen mit Lottie-Animationen. Zu jeder steht das Rechenverfahren und wie viele Stellen ein Schritt damals brachte: vom Vieleck (0,6) bis zur Formel der Brüder Chudnovsky (14).
 - **Chudnovsky:** Jeder Klick rechnet ein Glied der Reihe, also 14 weitere Stellen. Nach drei Schritten ist Ludolph van Ceulen überholt.
-- **Scrollen:** Die Ziffern leuchten auf, so viele, wie die jeweilige Epoche kannte.
+- **Vier Kerne:** Die binäre Aufteilung Schritt für Schritt, daneben die passende Zeile C++.
+- **Suche:** Knuth, Morris und Pratt am laufenden Ziffernband, auch mit der eigenen Zahl.
+- **Kalender:** 47.847 Punkte leuchten in der Reihenfolge auf, in der die Tage wirklich in π stehen. Zwei bleiben dunkel.
+
+Ein Knopf hält alle Animationen an, und wer im System weniger Bewegung eingestellt hat, sieht Standbilder. Ein Test vergleicht die gezeigten Zeilen C++ mit den Quelldateien.
 
 Alle Ziffern berechnet der Browser beim Laden selbst (`web/series.js`).
 
@@ -119,4 +123,4 @@ Die Tabellen neu erzeugen (rund 10 GB Arbeitsspeicher, 16 Minuten auf vier Kerne
 
 ## Lizenz
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Die Webseite enthält [GMP](https://gmplib.org) (LGPL 3) und die Schriften Martian Mono und Familjen Grotesk (OFL).
+MIT-Lizenz, siehe [LICENSE](LICENSE). Die Webseite enthält [GMP](https://gmplib.org) (LGPL 3) und die Schriften Martian Mono und Familjen Grotesk (OFL). Die Animationen stammen von [LottieFiles](https://lottiefiles.com), Urheber und Lizenz stehen in [web/anim/LICENSE.txt](web/anim/LICENSE.txt).

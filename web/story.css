@@ -17,24 +17,51 @@
 .station {
   container-type: inline-size;
   display: grid;
-  gap: 1rem clamp(2rem, 5vw, 5rem);
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
 }
 .station + .station {
   margin-top: clamp(5rem, 11vw, 9rem);
 }
-.who h3 {
-  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+.station h3 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
 }
 .when {
   margin-top: 0.5rem;
   color: #a9beb2;
 }
-.told p {
+.when + p {
   max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 1.2rem;
 }
-.told .count {
-  margin-top: 0.6rem;
-  font-weight: 600;
+.method,
+.speed {
+  font: 600 clamp(0.85rem, 3.4vw, 1.05rem) / 1.5 "Martian Mono", monospace;
+}
+.method {
+  margin-top: 1.5rem;
+}
+.speed {
+  color: var(--mark);
+}
+.film {
+  width: min(100%, 24rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+/* drawings that leave a lot of empty space in their file */
+.film.quill,
+.film.sphere {
+  overflow: clip;
+}
+.film.quill svg,
+.film.sphere svg {
+  scale: 1.7;
+}
+.count {
+  grid-column: 1 / -1;
+  max-width: 34rem;
+  font-size: 1.2rem;
 }
 .digits {
   grid-column: 1 / -1;
@@ -46,11 +73,6 @@
 }
 .digits .wrong {
   color: #6f887b;
-}
-.scale {
-  grid-column: 1 / -1;
-  max-width: 34rem;
-  font-size: 1.25rem;
 }
 /* the digits light up while they are scrolled into view */
 @supports (animation-timeline: view()) {
@@ -75,51 +97,36 @@
   grid-column: 1 / -1;
   display: grid;
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
-  margin-top: 1rem;
+  margin-top: 2rem;
 }
-.archimedes svg {
-  width: min(100%, 26rem);
+.archimedes canvas {
+  width: 100%;
+  height: clamp(18rem, 40vw, 32rem);
 }
-/* what lies outside the circle in orange, what lies inside the inner polygon in the dark */
-.archimedes .outer {
-  fill: var(--mark);
-}
-.archimedes circle {
-  fill: var(--light);
-}
-.archimedes .inner {
-  fill: #2b4a3e;
+.sides {
+  color: #a9beb2;
 }
 .bounds {
-  margin-bottom: 1.5rem;
+  margin: 0.4rem 0 1.25rem;
   font: 600 clamp(1.05rem, 5.2vw, 1.9rem) / 1.2 "Martian Mono", monospace;
+  white-space: nowrap;
 }
-.archimedes label {
-  display: block;
-  font-weight: 600;
-}
-.archimedes input {
-  display: block;
-  width: min(100%, 24rem);
-  height: 2.75rem;
-  accent-color: var(--mark);
-  cursor: pointer;
+.archimedes p:last-child {
+  max-width: 30rem;
 }
 
 /* the formula, a few steps of it, and how the program shares the work */
 .formula {
   padding: clamp(4rem, 9vw, 8rem) var(--side);
 }
-.opening,
-.tree {
+.opening {
   display: grid;
   gap: 1.5rem clamp(2rem, 6vw, 6rem);
 }
 .formula h2 {
   max-width: 14ch;
 }
-.opening p,
-.tree p {
+.opening p {
   max-width: 36rem;
 }
 .opening p {
@@ -175,37 +182,110 @@ math .k {
   background: var(--mark);
   color: var(--ink);
 }
-.tree {
-  align-items: center;
-  margin-top: clamp(3.5rem, 7vw, 6rem);
-}
-.tree p {
-  margin-top: 0.8rem;
-}
-.rows > div {
-  display: flex;
-  gap: 0.4rem;
-}
-.rows > div + div {
-  margin-top: 0.4rem;
-}
-.rows i {
-  flex: 1;
-  height: clamp(2.4rem, 5vw, 3.5rem);
-  border-radius: 0.3rem;
-  background: var(--ink);
-}
-.rows > div:nth-child(2) i {
-  background: #2f5344;
-}
-.rows > div:nth-child(3) i {
-  background: #587c6b;
-}
-.rows > div:last-child i {
+
+/* the program at work: an animation and the lines of C++ behind it */
+.program {
   display: grid;
-  place-items: center;
-  background: var(--mark);
-  font: 700 1.9rem/1 "Familjen Grotesk", system-ui, sans-serif;
+  gap: 2rem;
+  margin-top: clamp(4rem, 9vw, 8rem);
+}
+.program h2 {
+  max-width: 16ch;
+}
+.program h2 + p {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  font-size: 1.2rem;
+}
+.machine {
+  padding: clamp(1rem, 3.5vw, 3rem);
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--light);
+}
+.machine canvas {
+  display: block;
+  width: 100%;
+}
+#split {
+  height: clamp(20rem, 40vw, 30rem);
+}
+#search {
+  height: clamp(9rem, 21vw, 15rem);
+}
+figure {
+  margin: 2rem 0 0;
+}
+figcaption a {
+  color: #a9beb2;
+  line-height: 2.75rem;
+  text-underline-offset: 0.3em;
+}
+pre {
+  font: 400 clamp(0.72rem, 1.25vw, 1rem) / 1.6 "Martian Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code {
+  font: inherit;
+}
+pre span {
+  display: block;
+  padding: 0.25em 0.6em;
+  border-radius: 0.3rem;
+  color: #a9beb2;
+}
+pre .now {
+  background: #2b4a3e;
+  color: var(--light);
+}
+.other .program {
+  grid-column: 1 / -1;
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.calendar {
+  padding: clamp(4rem, 9vw, 8rem) var(--side);
+  background: var(--ink);
+  color: var(--light);
+}
+.calendar h2 {
+  max-width: 16ch;
+  font-size: clamp(2.4rem, 6.4vw, 5.25rem);
+}
+.calendar h2 + p {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  font-size: 1.2rem;
+}
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 3rem;
+  margin: 2.5rem 0 1.25rem;
+}
+.counter b {
+  display: block;
+  color: var(--mark);
+  font: 600 clamp(1.4rem, 4vw, 2.6rem) / 1.2 "Martian Mono", monospace;
+}
+#calendar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 131 / 210;
+}
+.years {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  color: #a9beb2;
+}
+@media (width >= 48rem) {
+  #calendar {
+    aspect-ratio: 366 / 170;
+  }
+  .years {
+    display: none;
+  }
 }
 
 /* the disc rises again at the end */
@@ -249,11 +329,13 @@ math .k {
 @media (width >= 56rem) {
   .station,
   .opening,
-  .tree,
   .archimedes {
     grid-template-columns: 1fr 1fr;
   }
   .archimedes {
+    align-items: center;
+  }
+  .station {
     align-items: center;
   }
 }
