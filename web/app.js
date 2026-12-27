@@ -91,7 +91,7 @@ $("#date-form").addEventListener("submit", async (event) => {
     show("date", () => [
       hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
       hit ? say("distance", { distance: distance(hit.position) }) : say("rare"),
-      say("short", { digits: shortForm(born), position: number(quick.position) }),
+      say(hit && quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
     ]);
   } catch {
     if (turn === latest) show("date", () => [say("offline")]);
