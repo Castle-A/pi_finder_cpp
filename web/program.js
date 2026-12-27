@@ -1,6 +1,7 @@
 import { writeCode } from "./code.js";
 import { compare } from "./compare.js";
 import { calendar } from "./scenes/calendar.js";
+import { race } from "./scenes/race.js";
 import { search } from "./scenes/search.js";
 import { split } from "./scenes/split.js";
 import { PI } from "./series.js";
@@ -16,8 +17,8 @@ const start = PI.indexOf(EXAMPLE);
 finder.play(EXAMPLE, PI.slice(start - 14, start), PI.slice(start + 6, start + 20));
 export const showSearch = finder.play;
 
-/** Starts the calendar. `load` brings the table with the positions of all days. Returns what writes its texts again. */
-export function startCalendar(load, { say, number, distance, language }) {
+/** Starts the calendar. `load` brings the table with the positions of all days. `share` opens the picture of two days. */
+export function startCalendar(load, { say, number, distance, language, share }) {
   const mark = writeCode("calendar");
   let told = [0, 0, 0];
   const tell = (...values) => {
@@ -28,10 +29,35 @@ export function startCalendar(load, { say, number, distance, language }) {
     mark(read < 1e9 ? Math.floor(performance.now() / 260) % 4 : -1);
   };
   const map = calendar($("#calendar"), { load, tell, language, pick: (date) => form.pick(date) });
-  const form = compare(map, { say, number, distance });
-  return () => {
-    if (told[2]) tell(...told);
-    form.write();
-    map.paint();
+  const form = compare(map, { say, number, distance, language, share });
+  return {
+    write() {
+      if (told[2]) tell(...told);
+      form.write();
+      map.paint();
+    },
+    invite: form.invite,
   };
+}
+
+/** The simple search against KMP. Returns what writes the texts again. */
+export function startRace({ say, number }) {
+  const track = race($("#race"), {
+    number,
+    labels: () => ({ names: [say("raceSimple"), say("raceKmp")], unit: say("raceUnit"), finished: say("raceDone") }),
+  });
+  const buttons = document.querySelectorAll("[data-race]");
+  let write;
+  const start = (name) => {
+    const [simple, kmp] = track.start(name);
+    for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.race === name);
+    write = () => {
+      $("#race-said").textContent = say(name === "pi" ? "raceEven" : "raceWorst", { simple: number(simple), kmp: number(kmp) });
+      track.paint();
+    };
+    write();
+  };
+  for (const button of buttons) button.addEventListener("click", () => start(button.dataset.race));
+  start("nines");
+  return () => write();
 }

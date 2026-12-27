@@ -36,6 +36,13 @@ export class Dial {
     this.draw();
   }
 
+  /** Puts one place of the tape on top, at once. */
+  show(centre) {
+    cancelAnimationFrame(this.frame);
+    this.centre = centre;
+    this.draw();
+  }
+
   /** Turns to `digits`, shown between its real neighbours. */
   turnTo({ before, digits, after }) {
     cancelAnimationFrame(this.frame);

@@ -1,18 +1,13 @@
-import { FIRST_YEAR, LAST_YEAR } from "../dates.js";
+import { columnOf, DARK, DAYS, listDays, mix, toneOf, written, YEARS } from "../days.js";
+import { FIRST_YEAR } from "../dates.js";
 import { scene } from "../motion.js";
 import { explore } from "./explore.js";
 
 const BILLION = 1e9;
 const RUN = 15; // seconds for the pass over the first billion digits
-const YEARS = LAST_YEAR - FIRST_YEAR + 1;
-const DAYS = 366;
 const LEFT = 46, TOP = 26; // room for the names of years and months
 const MARK = "#ff6a3d", INK = "#10241d", QUIET = "#a9beb2";
-const EARLY = [233, 241, 235], LATE = [62, 104, 86], DARK = [27, 51, 42], FRESH = [255, 106, 61];
-const mix = (a, b, t) => a.map((from, i) => from + (b[i] - from) * t);
-
-/** Place of a date in the calendar: always the same column for the same day, also in years without 29 February. */
-const columnOf = (date) => Math.round((Date.UTC(2000, date.getUTCMonth(), date.getUTCDate()) - Date.UTC(2000, 0, 1)) / 864e5);
+const FRESH = [255, 106, 61];
 
 /**
  * Every day from 1900 to 2030 is a dot. It lights up when the pass over the first billion digits reaches it.
@@ -24,16 +19,10 @@ export function calendar(canvas, { load, tell, pick, language }) {
   let days, sorted, wide, finished = false, painted = false, marks = [], hover;
   const size = () => ({ columns: wide ? DAYS : YEARS, rows: wide ? YEARS : DAYS });
   const spot = ({ year, column }) => (wide ? [column, year] : [year, column]);
-  const written = ({ date }) => date.toISOString().slice(0, 10).split("-").reverse().join(".");
 
   async function prepare() {
     if (days) return;
-    const view = new DataView(await load());
-    days = [];
-    for (let time = Date.UTC(FIRST_YEAR, 0, 1); time < Date.UTC(LAST_YEAR + 1, 0, 1); time += 864e5) {
-      const date = new Date(time);
-      days.push({ date, year: date.getUTCFullYear() - FIRST_YEAR, column: columnOf(date), position: view.getUint32(days.length * 12, true) });
-    }
+    days = listDays(await load());
     sorted = Uint32Array.from(days, (day) => day.position).filter(Boolean).sort();
     film.restart();
   }
@@ -60,7 +49,7 @@ export function calendar(canvas, { load, tell, pick, language }) {
       const { position } = day;
       let tone = DARK;
       if (position && position <= read) {
-        tone = mix(EARLY, LATE, 1 - Math.exp(-position / 1.4e8));
+        tone = toneOf(position);
         if (position > lately) tone = mix(tone, FRESH, (position - lately) / (read - lately));
       }
       picture.data.set([...tone, 255], (y * columns + x) * 4);

@@ -1,12 +1,21 @@
-import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
+import { FIRST_YEAR, LAST_YEAR, longForm, parseDate, withDots } from "./dates.js";
 
 const $ = (selector) => document.querySelector(selector);
 
-/** Two dates on the map: where they are in π and how far apart. Returns a function that writes the result again. */
-export function compare(map, { say, number, distance }) {
+/** Two dates on the map: where they are in π and how far apart. `share` opens their picture. */
+export function compare(map, { say, number, distance, language, share }) {
   const inputs = [$("#first"), $("#second")];
   let lines = () => [];
   let next = 0;
+  let guest = false; // the first date came with a link
+  let pair;
+  /** Which buttons make sense: a link needs the first date, a picture needs both of them in the table. */
+  const offer = (days) => {
+    pair = days?.length === 2 && days[0] !== days[1] && days.every((day) => day.position) ? days : undefined;
+    $("#gap-more").hidden = !inputs[0].value || !days;
+    $("#pair-image").hidden = !pair;
+    $("#invite-said").textContent = say("inviteHelp");
+  };
   const write = () => $("#gap").replaceChildren(...lines().map((text) => Object.assign(document.createElement("p"), { textContent: text })));
 
   async function show(fly) {
@@ -14,6 +23,7 @@ export function compare(map, { say, number, distance }) {
     const dates = filled.map((input) => parseDate(input.value));
     const wrong = dates.map((date) => !date || date.year < FIRST_YEAR || date.year > LAST_YEAR);
     for (const input of inputs) input.setAttribute("aria-invalid", Boolean(wrong[filled.indexOf(input)]));
+    offer();
     if (wrong.includes(true)) {
       lines = () => [say(dates.includes(null) ? "wrongDate" : "wrongYear")];
       return write();
@@ -27,9 +37,10 @@ export function compare(map, { say, number, distance }) {
       const days = await Promise.all(dates.map((date) => map.find(date)));
       const names = filled.map((input) => input.value);
       map.mark(days, fly);
+      offer(days);
       lines = () => {
         const text = days.map(({ position }, i) => say(position ? "gapPlace" : "gapMissing", { date: names[i], position: number(position) }));
-        if (days.length < 2) return [...text, say("gapSecond")];
+        if (days.length < 2) return guest ? [say("invited"), say("invitedText", { date: names[0] }), ...text] : [...text, say("gapSecond")];
         const [a, b] = days;
         const apart = Math.abs(a.date - b.date) / 864e5;
         if (!apart) return [text[0], say("gapSame")];
@@ -58,13 +69,37 @@ export function compare(map, { say, number, distance }) {
   $("#map-replay").addEventListener("click", () => {
     for (const input of inputs) input.value = "";
     next = 0;
+    guest = false;
     lines = () => [];
+    offer();
     write();
     map.replay();
   });
 
+  $("#pair-image").addEventListener("click", () => share(pair));
+  $("#invite").addEventListener("click", async () => {
+    const date = inputs[0].value;
+    const { day, month, year } = parseDate(date);
+    const link = new URL(`?lang=${language()}#duo=${longForm({ day, month, year })}`, location.href).href;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text: say("inviteText"), url: link });
+      await navigator.clipboard.writeText(link);
+      $("#invite-said").textContent = say("inviteCopied", { date });
+    } catch (error) {
+      if (error.name !== "AbortError") $("#invite-said").textContent = link;
+    }
+  });
+
   return {
     write,
+    /** Someone sent their date: it is the first one, the visitor adds the second. */
+    invite(date) {
+      guest = true;
+      [inputs[0].value, inputs[1].value] = [date, ""];
+      next = 1;
+      show(true);
+      $(".explore").scrollIntoView({ block: "center" });
+    },
     /** A day was touched on the map: selected if it was not, dropped if it was. A third day replaces the oldest. */
     pick(date) {
       const chosen = inputs.findIndex((input) => input.value === date);

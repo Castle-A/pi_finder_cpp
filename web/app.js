@@ -1,8 +1,13 @@
 import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
+import { birthdayCard, pairCard } from "./cards.js";
 import { Dial } from "./dial.js";
+import { EXTRAS } from "./extras.js";
 import { writeHistory } from "./history.js";
+import "./install.js";
+import { listen, silence } from "./listen.js";
 import { isPaused, lottie, setPaused } from "./motion.js";
-import { showSearch, startCalendar } from "./program.js";
+import { showSearch, startCalendar, startRace } from "./program.js";
+import { openShare } from "./share.js";
 import { writeSteps } from "./steps.js";
 import { STORY } from "./story.js";
 import { LANGS, TEXTS } from "./texts.js";
@@ -11,16 +16,19 @@ const $ = (selector) => document.querySelector(selector);
 const dial = new Dial($("#dial"));
 const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages.map((l) => l.slice(0, 2))];
 let lang = wanted.find((l) => LANGS.includes(l)) ?? "en";
-let writeCalendar;
+let calendar, writeRace;
 /** Last message of each output, so that a change of language can write it again. */
 const said = { date: () => [TEXTS[lang].start], other: () => [] };
 
-const say = (key, values = {}) => (TEXTS[lang][key] ?? STORY[lang][key]).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+const say = (key, values = {}) => (TEXTS[lang][key] ?? STORY[lang][key] ?? EXTRAS[lang][key]).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 const number = (n, options) => new Intl.NumberFormat(lang, options).format(n);
 const distance = (centimetres) =>
   centimetres < 100_000
     ? number(Math.max(1, Math.round(centimetres / 100)), { style: "unit", unit: "meter", unitDisplay: "long" })
     : number(centimetres / 100_000, { style: "unit", unit: "kilometer", unitDisplay: "long", maximumFractionDigits: centimetres < 1_000_000 ? 1 : 0 });
+
+const point = () => (lang === "en" ? "." : ",");
+const words = { say, number, distance, language: () => lang };
 
 function show(output, lines) {
   if (lines) said[output] = lines;
@@ -29,10 +37,10 @@ function show(output, lines) {
 }
 
 function write() {
-  const t = { ...TEXTS[lang], ...STORY[lang] };
+  const t = { ...TEXTS[lang], ...STORY[lang], ...EXTRAS[lang] };
   document.documentElement.lang = lang;
   document.title = t.title;
-  dial.setPoint(lang === "en" ? "." : ",");
+  dial.setPoint(point());
   $('meta[name="description"]').content = t.description;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t[node.dataset.t];
   $("#date").placeholder = t.datePlaceholder;
@@ -46,7 +54,8 @@ function write() {
   for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", button.dataset.lang === lang);
   $("#calendar").setAttribute("aria-label", t.mapLabel);
   for (const id of ["first", "second"]) $(`#${id}`).placeholder = t.datePlaceholder;
-  writeCalendar?.();
+  calendar?.write();
+  writeRace?.();
   show("date");
   show("other");
 }
@@ -54,7 +63,7 @@ function write() {
 for (const button of document.querySelectorAll("[data-lang]"))
   button.addEventListener("click", () => {
     lang = button.dataset.lang;
-    history.replaceState(null, "", `?lang=${lang}`);
+    history.replaceState(null, "", `?lang=${lang}${location.hash}`);
     write();
   });
 
@@ -86,12 +95,15 @@ for (const button of document.querySelectorAll("[data-date]"))
 
 let latest = 0;
 let cake;
+let card;
 $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const turn = ++latest;
   const born = parseDate(date.value);
   const wrong = !born ? "wrongDate" : born.year < FIRST_YEAR || born.year > LAST_YEAR ? "wrongYear" : null;
   date.setAttribute("aria-invalid", Boolean(wrong));
+  silence();
+  $("#date-more").hidden = true;
   if (wrong) return show("date", () => [say(wrong)]);
   date.blur();
   show("date", () => [say("turning")]);
@@ -102,6 +114,8 @@ $("#date-form").addEventListener("submit", async (event) => {
     const digits = hit ? longForm(born) : shortForm(born);
     await dial.turnTo({ digits, ...(hit ?? quick) });
     if (turn !== latest) return;
+    card = () => birthdayCard(long, born, hit, digits, { ...words, point: point() });
+    $("#date-more").hidden = false;
     cake?.();
     $("#cake").replaceChildren();
     $("#cake").hidden = !hit;
@@ -114,6 +128,17 @@ $("#date-form").addEventListener("submit", async (event) => {
   } catch {
     if (turn === latest) show("date", () => [say("offline")]);
   }
+});
+
+$("#share-open").addEventListener("click", () => openShare(card()));
+let playing = false;
+$("#listen").addEventListener("click", async () => {
+  if (playing) return silence();
+  playing = true;
+  $("#listen").textContent = say("listenStop");
+  await listen(dial);
+  playing = false;
+  $("#listen").textContent = say("listen");
 });
 
 // Any other number: computed and searched here, by the C++ code compiled to WebAssembly
@@ -144,4 +169,16 @@ $("#pause").addEventListener("click", () => {
 });
 
 write();
-writeCalendar = startCalendar(() => load().then(([long]) => long), { say, number, distance, language: () => lang });
+writeRace = startRace(words);
+calendar = startCalendar(() => load().then(([long]) => long), {
+  ...words,
+  share: async (days) => openShare(pairCard((await load())[0], days, words)),
+});
+
+/** A link for two: the date stands behind the #, which browsers never send to the server. */
+function invited() {
+  const sent = parseDate(/^#duo=(\d{8})$/.exec(location.hash)?.[1] ?? "");
+  if (sent && sent.year >= FIRST_YEAR && sent.year <= LAST_YEAR) calendar.invite(withDots(longForm(sent)));
+}
+addEventListener("hashchange", invited);
+invited();

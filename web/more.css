@@ -1,0 +1,178 @@
+/* buttons under an answer, on the dark disc and in the calendar */
+.after {
+  justify-content: center;
+}
+.after button,
+.race .buttons button {
+  border-color: #587c6b;
+  background: none;
+}
+.after button:hover,
+.race .buttons button:hover,
+.race .buttons button[aria-pressed="true"] {
+  border-color: var(--light);
+}
+.after button:first-child {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--ink);
+}
+.after[hidden] {
+  display: none;
+}
+.result .hint {
+  color: #a9beb2;
+  font-size: 1.05rem;
+}
+.calendar .explore .after {
+  justify-content: start;
+  padding: 0;
+}
+#gap .hint {
+  color: #a9beb2;
+}
+
+/* the race of the two searches */
+.race h3 {
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+}
+.race h3 + p,
+.race .said {
+  max-width: 44rem;
+  margin-top: 1rem;
+  font-size: 1.15rem;
+}
+.race {
+  margin-top: 2rem;
+}
+#race {
+  height: 56rem;
+  max-height: 210vw;
+}
+@media (width >= 48rem) {
+  #race {
+    height: clamp(24rem, 44vw, 38rem);
+  }
+}
+
+/* the picture to share */
+#share {
+  width: min(100%, 62rem);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 0;
+  border-radius: 1rem;
+  background: var(--light);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+#share::backdrop {
+  background: rgb(16 36 29 / 0.8);
+}
+.sheet {
+  display: grid;
+  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+}
+.preview {
+  display: grid;
+  place-items: center;
+  height: min(42dvh, 34rem);
+}
+#card {
+  max-width: 100%;
+  max-height: min(42dvh, 34rem);
+  border-radius: 0.4rem;
+}
+#share h2 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+#share h2 + p {
+  margin-top: 0.6rem;
+}
+#share h3 {
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+  letter-spacing: 0;
+}
+.designs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.designs button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 1rem/2rem "Familjen Grotesk", system-ui, sans-serif;
+  cursor: pointer;
+}
+.designs canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.4rem;
+}
+.designs [aria-pressed="true"] canvas {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+#share .buttons {
+  margin: 0.5rem 0 0;
+}
+#share .actions {
+  position: sticky;
+  bottom: calc(clamp(1rem, 3vw, 2rem) * -1);
+  margin-top: 1rem;
+  padding: 0.8rem 0;
+  background: var(--light);
+}
+#share [data-format] {
+  background: none;
+  color: var(--ink);
+  border-color: #a9beb2;
+}
+#share [data-format][aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--light);
+  border-color: var(--ink);
+}
+#card-send,
+#card-send[hidden] + #card-save {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--ink);
+}
+#card-save,
+#card-close {
+  background: none;
+  color: var(--ink);
+}
+#share button[hidden],
+#install[hidden] {
+  display: none;
+}
+#install {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mark);
+  font: 600 1.125rem/2.75rem "Familjen Grotesk", system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+@media (width >= 48rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+  .preview,
+  #card {
+    height: auto;
+    max-height: min(82dvh, 44rem);
+  }
+}

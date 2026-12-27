@@ -1,13 +1,14 @@
 // Prüft die Tabellen der Webseite gegen Stellen, die das WebAssembly-Modul hier selbst berechnet.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { agreement, PI, STEPS } from "../web/series.js";
 import { STORY } from "../web/story.js";
 import { TEXTS } from "../web/texts.js";
 import { CODE } from "../web/code.js";
-import { trace } from "../web/kmp.js";
+import { EXTRAS } from "../web/extras.js";
+import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
 
 delete globalThis.fetch; // Emscripten 3.1.6 liest die Datei in Node sonst wie im Browser
@@ -66,7 +67,7 @@ test("jeder Schritt der Reihe bringt rund 14 Stellen", () => {
 
 test("alle Sprachen haben dieselben Texte", () => {
   const shape = (value) => (typeof value === "string" ? "" : Array.isArray(value) ? value.map(shape) : Object.entries(value).map(([key, inner]) => [key, shape(inner)]));
-  for (const texts of [TEXTS, STORY])
+  for (const texts of [TEXTS, STORY, EXTRAS])
     for (const lang of ["en", "fr"]) assert.deepEqual(shape(texts[lang]), shape(texts.de), lang);
 });
 
@@ -83,4 +84,24 @@ test("die Animation der Suche findet dieselbe Stelle und liest jede Ziffer einma
     assert.equal(found, PI.indexOf(digits) + digits.length - 1);
     assert.equal(steps.filter((step) => step.kind !== "fall").length, found + 1);
   }
+});
+
+test("im Wettlauf gehen beide Suchen ehrlich vor", () => {
+  // zufällige Ziffern: fast gleich viele Vergleiche. Lauter Neunen: Die einfache Suche vergleicht jedes Mal acht Ziffern.
+  const [simple, kmp] = reads("999983", PI.slice(0, 640));
+  assert.ok(simple.length >= 640 - 5 && simple.length < kmp.length * 1.1, `${simple.length} und ${kmp.length}`);
+  const [slow, fast] = reads("99999998", `${"9".repeat(639)}8`);
+  assert.equal(slow.length, (640 - 8 + 1) * 8);
+  assert.ok(fast.length < 640 * 2);
+  assert.ok(fast.every((place, i) => i === 0 || place >= fast[i - 1]), "KMP geht nie zurück");
+});
+
+test("ohne Verbindung fehlt keine Datei", () => {
+  const web = new URL("../web/", import.meta.url);
+  const listed = readFileSync(new URL("sw.js", web), "utf8").match(/const FILES = \[([^\]]*)\]/)[1].match(/"[^"]+"/g).map((name) => name.slice(1, -1));
+  const optional = /^(anim|fonts\/LICENSE|icons\/(512|maskable)|build\.sh|og\.png|sw\.js|index\.html)/;
+  const files = readdirSync(web, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
+    .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, "/").split("/web/")[1]);
+  assert.deepEqual(files.filter((name) => !optional.test(name) && !listed.includes(name)), []);
+  assert.deepEqual(listed.filter((name) => name !== "./" && !existsSync(new URL(name, web))), []);
 });

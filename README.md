@@ -10,7 +10,7 @@ Wo steht dein Geburtsdatum in den Dezimalstellen von π? Pi Finder berechnet die
 
 Die Seite im Ordner `web/` läuft ohne Server und ohne Installation:
 
-- **Geburtsdatum:** gefunden in der ersten Milliarde Stellen. Die Seite lädt eine fertige Tabelle, das Datum verlässt den Browser nicht.
+- **Geburtsdatum:** gefunden in der ersten Milliarde Stellen. Die Seite lädt eine fertige Tabelle, das Datum verlässt den Browser nur, wenn man es selbst teilt.
 - **Andere Ziffernfolgen:** Der Browser berechnet eine Million Stellen selbst. Es ist derselbe C++-Code, übersetzt in WebAssembly.
 - Deutsch, Englisch und Französisch.
 
@@ -23,6 +23,15 @@ Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rek
 - **Vier Kerne:** Die binäre Aufteilung Schritt für Schritt, daneben die passende Zeile C++.
 - **Suche:** Knuth, Morris und Pratt am laufenden Ziffernband, auch mit der eigenen Zahl.
 - **Kalender:** 47.847 Punkte leuchten in der Reihenfolge auf, in der die Tage wirklich in π stehen. Zwei bleiben dunkel. Danach ist er eine Karte: zoomen, ziehen, zwei Tage antippen oder eingeben und ihren Abstand in π ablesen.
+
+- **Wettlauf:** Die einfache Suche gegen Knuth, Morris und Pratt, mit echten Vergleichszahlen. In den Ziffern von π steht es fast unentschieden (700 zu 704 Vergleiche), im schlimmsten Fall 5.064 zu 1.272.
+
+### Teilen, hören, mitnehmen
+
+- **Bild zum Teilen:** vier Motive (Rad, Ziffern, Karte, Plakat) als Story und als Quadrat, gezeichnet im Browser (`web/share.js`, `web/cards/`).
+- **Zu zweit:** Ein Link enthält das erste Datum hinter dem `#`. Dieser Teil einer Adresse wird nie an den Server geschickt.
+- **Anhören:** Jede Ziffer ist ein Ton der pentatonischen Leiter, das Datum erklingt langsam zwischen seinen Nachbarn (`web/listen.js`).
+- **Als App:** Die Seite lässt sich installieren und läuft nach dem ersten Besuch ohne Verbindung (`web/sw.js`).
 
 Ein Knopf hält alle Animationen an, und wer im System weniger Bewegung eingestellt hat, sieht Standbilder. Ein Test vergleicht die gezeigten Zeilen C++ mit den Quelldateien.
 

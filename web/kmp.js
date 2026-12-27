@@ -31,3 +31,25 @@ export function trace(pattern, text) {
   }
   return { border, steps, found: -1, end: time + HOLD };
 }
+
+/** Which digit each comparison looks at: first for the search that tries every place anew, then for KMP. */
+export function reads(pattern, text) {
+  const simple = [], kmp = [];
+  search: for (let start = 0; start + pattern.length <= text.length; start++) {
+    for (let i = 0; i < pattern.length; i++) {
+      simple.push(start + i);
+      if (text[start + i] !== pattern[i]) continue search;
+    }
+    break;
+  }
+  const border = borders(pattern);
+  for (let i = 0, matched = 0; i < text.length && matched < pattern.length; i++) {
+    kmp.push(i);
+    while (matched > 0 && text[i] !== pattern[matched]) {
+      matched = border[matched - 1];
+      kmp.push(i);
+    }
+    if (text[i] === pattern[matched]) matched++;
+  }
+  return [simple, kmp];
+}
