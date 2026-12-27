@@ -1,60 +1,46 @@
-/** Two octaves of the pentatonic scale: ten notes for ten digits, and no two of them clash. */
-const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].map((step) => 261.63 * 2 ** (step / 12));
-const QUICK = 0.17, SLOW = 0.4;
-let sound, stop;
+import { CAUGHT, recordingOf, SLOW, SPEED } from "./wave.js";
 
-function note(digit, start, length, loud) {
-  const volume = sound.createGain();
-  volume.gain.setValueAtTime(0, start);
-  volume.gain.linearRampToValueAtTime(loud ? 0.26 : 0.09, start + 0.012);
-  volume.gain.exponentialRampToValueAtTime(0.0001, start + length * (loud ? 2.6 : 1.8));
-  volume.connect(sound.destination);
-  const voices = loud ? [[1, "triangle"], [0.5, "sine"]] : [[1, "sine"]];
-  return voices.map(([factor, type]) => {
-    const voice = sound.createOscillator();
-    voice.type = type;
-    voice.frequency.value = NOTES[digit] * factor;
-    voice.connect(volume);
-    voice.start(start);
-    voice.stop(start + length * 3);
-    return voice;
-  });
-}
+let context, stop;
+const STEP = 0.2;
 
-/** Plays what stands on the disc: the neighbours quick and quiet, the date slow and clear. Resolves at the end. */
-export function listen(dial) {
+/** Plays the date that stands on the disc, or only noise if π does not contain it. The disc turns along. Resolves at the end. */
+export async function listen(dial, date) {
   stop?.();
-  sound ??= new AudioContext();
-  sound.resume();
-  const { tape, mark: [from, to] } = dial;
-  const first = Math.max(0, from - 9);
-  const beats = [];
-  let time = sound.currentTime + 0.35;
-  for (let i = first; i < tape.length; i++) {
-    const loud = i >= from && i < to;
-    if (!/\d/.test(tape[i])) continue;
-    beats.push({ i, time, voices: note(Number(tape[i]), time, loud ? SLOW : QUICK, loud) });
-    time += loud ? SLOW : QUICK;
-  }
-  return new Promise((done) => {
+  context ??= new AudioContext();
+  context.resume();
+  // an iPhone would otherwise stay silent while its ring switch is off
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  let cancelled = false;
+  stop = () => (cancelled = true);
+  const samples = await recordingOf(date);
+  if (cancelled) return;
+  const buffer = context.createBuffer(1, samples.length, SPEED);
+  buffer.copyToChannel(samples, 0);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  const start = context.currentTime + 0.05;
+  source.start(start);
+  const { mark: [from, to], centre } = dial;
+  const first = Math.max(0, from - 80);
+  await new Promise((done) => {
     let frame;
     stop = () => {
       stop = undefined;
       cancelAnimationFrame(frame);
-      for (const { voices } of beats) for (const voice of voices) voice.stop();
-      dial.show((from + to - 1) / 2);
+      source.stop();
+      if (date) dial.show(centre);
       done();
     };
     const step = () => {
-      const now = sound.currentTime;
-      const at = beats.findLastIndex((beat) => beat.time <= now);
-      if (at >= 0) {
-        const { i, time: start } = beats[at];
-        // glides to the next digit a little before its note
-        const next = beats[at + 1]?.time ?? start + QUICK;
-        dial.show(i + (at + 1 < beats.length ? Math.max(0, (now - start) / (next - start) - 0.6) / 0.4 : 0));
-      }
-      if (now > time + 0.5) return stop?.();
+      const now = context.currentTime - start;
+      if (now > samples.length / SPEED + 0.4) return stop?.();
+      if (date && now >= SLOW) {
+        // every digit comes to the top just before it is heard
+        const place = Math.min(to - from - 1, (now - SLOW) / STEP);
+        const whole = Math.floor(place);
+        dial.show(Math.min(to - 1, from + whole + Math.max(0, place - whole - 0.6) / 0.4));
+      } else if (date) dial.show(first + (from - first) * (1 - (1 - Math.max(0, now) / SLOW) ** (1 + CAUGHT)));
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

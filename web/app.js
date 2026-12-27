@@ -96,6 +96,7 @@ for (const button of document.querySelectorAll("[data-date]"))
 let latest = 0;
 let cake;
 let card;
+let heard = ""; // the date as it sounds, empty if π does not contain it
 $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const turn = ++latest;
@@ -114,7 +115,10 @@ $("#date-form").addEventListener("submit", async (event) => {
     const digits = hit ? longForm(born) : shortForm(born);
     await dial.turnTo({ digits, ...(hit ?? quick) });
     if (turn !== latest) return;
-    card = () => birthdayCard(long, born, hit, digits, { ...words, point: point() });
+    card = () => birthdayCard(long, born, hit, { ...words, point: point() });
+    heard = hit ? digits : "";
+    $("#listen-help").dataset.t = hit ? "listenHelp" : "listenMissing";
+    $("#listen-help").textContent = say($("#listen-help").dataset.t);
     $("#date-more").hidden = false;
     cake?.();
     $("#cake").replaceChildren();
@@ -125,20 +129,26 @@ $("#date-form").addEventListener("submit", async (event) => {
       ...(hit ? [say("distance", { distance: distance(hit.position) })] : [say("rare"), say("why")]),
       say(hit && quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
     ]);
+    // on a phone the buttons would stay below the edge of the screen
+    const { bottom } = $("#date-more").getBoundingClientRect();
+    if (bottom > innerHeight) scrollBy({ top: bottom - innerHeight + 16, behavior: isPaused() ? "instant" : "smooth" });
   } catch {
     if (turn === latest) show("date", () => [say("offline")]);
   }
 });
 
-$("#share-open").addEventListener("click", () => openShare(card()));
+$("#share-open").addEventListener("click", () => openShare(card(), words));
 let playing = false;
 $("#listen").addEventListener("click", async () => {
   if (playing) return silence();
   playing = true;
   $("#listen").textContent = say("listenStop");
-  await listen(dial);
-  playing = false;
-  $("#listen").textContent = say("listen");
+  try {
+    await listen(dial, heard);
+  } finally {
+    playing = false;
+    $("#listen").textContent = say("listen");
+  }
 });
 
 // Any other number: computed and searched here, by the C++ code compiled to WebAssembly
@@ -172,7 +182,7 @@ write();
 writeRace = startRace(words);
 calendar = startCalendar(() => load().then(([long]) => long), {
   ...words,
-  share: async (days) => openShare(pairCard((await load())[0], days, words)),
+  share: async (days) => openShare(pairCard((await load())[0], days, words), words),
 });
 
 /** A link for two: the date stands behind the #, which browsers never send to the server. */

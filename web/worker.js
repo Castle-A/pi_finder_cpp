@@ -4,6 +4,13 @@ const DIGITS = 1_000_000;
 const NEIGHBOURS = 14;
 let ready;
 
+/** The beginning of π, for the sound. */
+async function beginning(count) {
+  const pi = await createPi();
+  pi.ccall("pi_compute", null, ["number"], [count]);
+  return pi.UTF8ToString(pi.ccall("pi_digits", "number", [], [])).slice(0, count);
+}
+
 /** Computes the first million digits of π once, in the visitor's browser. */
 async function compute() {
   const pi = await createPi();
@@ -15,6 +22,7 @@ async function compute() {
 
 onmessage = async ({ data: digits }) => {
   try {
+    if (digits.first) return postMessage({ decimals: await beginning(digits.first) });
     const { pi, seconds, decimals } = await (ready ??= compute());
     const position = pi.ccall("pi_find", "number", ["string"], [digits]);
     const start = position - 1;

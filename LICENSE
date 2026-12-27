@@ -1,21 +1,24 @@
-MIT License
+Copyright (c) 2025, 2026 Castole Agossou Yao. All rights reserved.
 
-Copyright (c) 2025 Castole Agossou Yao
+This repository is public so that the work can be read and judged. It is not
+open source. Without prior written permission from the copyright holder you may
+not copy, publish, distribute, host, sell or sublicense this project or a work
+based on it, in whole or in part. This covers the source code, the design, the
+texts, the share pictures and films, and the sound made from the digits of pi.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may view the repository and use the published website. Rights that the law
+or the GitHub Terms of Service grant regardless of this notice, such as viewing
+and forking a public repository on GitHub, remain unaffected.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Versions published before this notice carried the MIT License. That license
+continues to apply to those versions only.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Third-party parts keep their own licenses, and nothing above limits them:
+- GMP (LGPL 3), contained in web/pi.wasm. You may modify and rebuild the
+  program for your own use, and reverse engineer it to debug such changes,
+  as far as the LGPL requires.
+- mp4-muxer (MIT), web/mp4.js.
+- Martian Mono and Familjen Grotesk (OFL), see web/fonts.
+- Lottie animations, see web/anim/LICENSE.txt.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

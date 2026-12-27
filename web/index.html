@@ -55,7 +55,7 @@
                 <button type="button" id="share-open" data-t="shareOpen"></button>
                 <button type="button" id="listen" data-t="listen"></button>
               </p>
-              <p class="hint" data-t="listenHelp"></p>
+              <p class="hint" id="listen-help" data-t="listenHelp"></p>
             </div>
             <div id="cake" aria-hidden="true" hidden></div>
           </div>
@@ -207,27 +207,50 @@
     </main>
     <dialog id="share" aria-labelledby="share-title">
       <div class="sheet">
-        <div class="preview"><canvas id="card" role="img" aria-labelledby="share-title"></canvas></div>
-        <div>
+        <div class="head">
           <h2 id="share-title" data-t="shareTitle"></h2>
-          <p data-t="shareHelp"></p>
-          <h3 data-t="designs"></h3>
-          <div class="designs">
-            <button type="button" data-design="wheel"><canvas aria-hidden="true"></canvas><span data-t="wheel"></span></button>
-            <button type="button" data-design="digits"><canvas aria-hidden="true"></canvas><span data-t="digits"></span></button>
-            <button type="button" data-design="map"><canvas aria-hidden="true"></canvas><span data-t="map"></span></button>
-            <button type="button" data-design="poster"><canvas aria-hidden="true"></canvas><span data-t="poster"></span></button>
+          <button type="button" id="card-close"><span aria-hidden="true">×</span><span class="unseen" data-t="close"></span></button>
+        </div>
+        <div class="preview">
+          <canvas id="card" role="img" aria-labelledby="share-title"></canvas>
+          <video id="card-film" controls loop playsinline hidden></video>
+        </div>
+        <div class="picks">
+          <div class="designs" role="group" aria-labelledby="t-designs">
+            <span class="unseen" id="t-designs" data-t="designs"></span>
+            <button type="button" data-pick="design" data-value="wheel"><canvas aria-hidden="true"></canvas><span data-t="wheel"></span></button>
+            <button type="button" data-pick="design" data-value="digits"><canvas aria-hidden="true"></canvas><span data-t="digits"></span></button>
+            <button type="button" data-pick="design" data-value="map"><canvas aria-hidden="true"></canvas><span data-t="map"></span></button>
+            <button type="button" data-pick="design" data-value="poster"><canvas aria-hidden="true"></canvas><span data-t="poster"></span></button>
+            <button type="button" data-pick="design" data-value="wave"><canvas aria-hidden="true"></canvas><span data-t="wave"></span></button>
           </div>
-          <h3 data-t="formats"></h3>
-          <p class="buttons">
-            <button type="button" data-format="story" data-t="story"></button>
-            <button type="button" data-format="square" data-t="square"></button>
-          </p>
-          <p class="buttons actions">
-            <button type="button" id="card-send" data-t="send"></button>
-            <button type="button" id="card-save" data-t="save"></button>
-            <button type="button" id="card-close" data-t="close"></button>
-          </p>
+          <div class="pair">
+            <div class="kinds" id="kinds" role="group" aria-labelledby="t-kinds">
+              <span class="unseen" id="t-kinds" data-t="kinds"></span>
+              <button type="button" data-pick="kind" data-value="still"><span data-t="still"></span></button>
+              <button type="button" data-pick="kind" data-value="film"><span data-t="film"></span></button>
+            </div>
+            <div class="colours" role="group" aria-labelledby="t-colours">
+              <span class="unseen" id="t-colours" data-t="colours"></span>
+              <button type="button" data-pick="colour" data-value="forest"><span class="unseen" data-t="forest"></span></button>
+              <button type="button" data-pick="colour" data-value="night"><span class="unseen" data-t="night"></span></button>
+              <button type="button" data-pick="colour" data-value="cherry"><span class="unseen" data-t="cherry"></span></button>
+            </div>
+          </div>
+          <div class="formats" role="group" aria-labelledby="t-formats">
+            <span class="unseen" id="t-formats" data-t="formats"></span>
+            <button type="button" data-pick="format" data-value="story"><i></i><span data-t="story"></span></button>
+            <button type="button" data-pick="format" data-value="portrait"><i></i><span data-t="portrait"></span></button>
+            <button type="button" data-pick="format" data-value="square"><i></i><span data-t="square"></span></button>
+            <button type="button" data-pick="format" data-value="wide"><i></i><span data-t="wide"></span></button>
+          </div>
+          <p id="card-said" role="status"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="card-make" data-t="make" hidden></button>
+          <button type="button" id="card-send" data-t="send"></button>
+          <button type="button" id="card-save" data-t="save"></button>
+          <p data-t="shareHelp"></p>
         </div>
       </div>
     </dialog>
@@ -236,6 +259,7 @@
       <a href="https://github.com/Castle-A/pi_finder_cpp" data-t="code">Source code on GitHub</a>
       <a href="https://www.castle-a.com">castle-a.com</a>
       <a href="https://github.com/Castle-A/pi_finder_cpp/blob/main/web/anim/LICENSE.txt" data-t="films"></a>
+      <p><span data-t="rights"></span></p>
     </footer>
   </body>
 </html>

@@ -28,9 +28,9 @@ Unter der Suche erzählt die Seite viertausend Jahre π, von Babylon bis zum Rek
 
 ### Teilen, hören, mitnehmen
 
-- **Bild zum Teilen:** vier Motive (Rad, Ziffern, Karte, Plakat) als Story und als Quadrat, gezeichnet im Browser (`web/share.js`, `web/cards/`).
+- **Bild oder Film zum Teilen:** fünf Motive (Rad, Ziffern, Karte, Plakat, Welle) in drei Farben und vier Formaten: 9:16 für Story, Status, Reels und TikTok, 4:5 für Instagram, Facebook und LinkedIn, 1:1 für WhatsApp, 16:9 für X und YouTube. In 9:16 bleiben Titel, Datum und Zahl dort, wo die Apps keine Knöpfe darüberlegen. Alles wird im Browser gezeichnet (`web/share.js`, `web/cards/`). Als Film dauert jedes Motiv acht Sekunden, mit Ton. Die MP4-Datei entsteht ebenfalls im Browser (`web/film.js`).
 - **Zu zweit:** Ein Link enthält das erste Datum hinter dem `#`. Dieser Teil einer Adresse wird nie an den Server geschickt.
-- **Anhören:** Jede Ziffer ist ein Ton der pentatonischen Leiter, das Datum erklingt langsam zwischen seinen Nachbarn (`web/listen.js`).
+- **Anhören:** Kein Ton ist ausgesucht. Die Ziffern selbst sind die Schallwelle, 48.000 pro Sekunde: So schnell gelesen rauscht π. Dann wird das Datum gefangen und wiederholt. Das Lesetempo halbiert sich etwa alle 0,3 Sekunden, der Ton fällt von 6.000 Hz (48.000 Ziffern pro Sekunde durch 8 Ziffern), bis er in seine acht Ziffern zerfällt (`web/wave.js`).
 - **Als App:** Die Seite lässt sich installieren und läuft nach dem ersten Besuch ohne Verbindung (`web/sw.js`).
 
 Ein Knopf hält alle Animationen an, und wer im System weniger Bewegung eingestellt hat, sieht Standbilder. Ein Test vergleicht die gezeigten Zeilen C++ mit den Quelldateien.
@@ -132,4 +132,4 @@ Die Tabellen neu erzeugen (rund 10 GB Arbeitsspeicher, 16 Minuten auf vier Kerne
 
 ## Lizenz
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Die Webseite enthält [GMP](https://gmplib.org) (LGPL 3) und die Schriften Martian Mono und Familjen Grotesk (OFL). Die Animationen stammen von [LottieFiles](https://lottiefiles.com), Urheber und Lizenz stehen in [web/anim/LICENSE.txt](web/anim/LICENSE.txt).
+© 2025, 2026 Castole Agossou Yao. Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). Der Code ist öffentlich, damit man ihn lesen kann, aber nicht zum Kopieren oder Weiterverwenden freigegeben. Die Webseite enthält [GMP](https://gmplib.org) (LGPL 3), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT) und die Schriften Martian Mono und Familjen Grotesk (OFL). Die Animationen stammen von [LottieFiles](https://lottiefiles.com), Urheber und Lizenz stehen in [web/anim/LICENSE.txt](web/anim/LICENSE.txt).

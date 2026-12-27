@@ -1,27 +1,45 @@
-import { address, INK, MARK, sans, SIDE, WIDTH, write } from "./brush.js";
+import { address, counted, ground, ramp, sans, SIDE, write } from "./brush.js";
 
-/** Nothing but the number, as large as it gets: three digits on each line. */
-export function poster(pen, height, { title, place, line, groups }) {
-  const tall = height > WIDTH;
-  pen.fillStyle = MARK;
-  pen.fillRect(0, 0, WIDTH, height);
-  pen.fillStyle = INK;
-  const heading = tall ? 84 : 60;
+/** Nothing but the number, as large as it gets: three digits on each line, or all of them on one in a wide picture. */
+export function poster(pen, format, { title, place, line, value }, colour, seconds) {
+  const { body } = format, tall = body > 1080, wide = format.width > body * 1.2;
+  const width = format.width - SIDE * 2;
+  ground(pen, format.width, colour.mark);
+  pen.fillStyle = colour.ink;
+  const heading = tall ? 80 : 60;
   pen.font = sans(heading);
-  const start = write(pen, title, SIDE - 3, tall ? 290 : 116, WIDTH - SIDE * 2, heading, 1.02) - heading * 0.6;
+  const start = write(pen, title, SIDE - 3, tall ? 130 : 116, width, heading, 1.02) - heading * 0.6;
 
-  const end = height - (tall ? 470 : 230);
+  const inThrees = (digits) => {
+    const groups = digits.replace(/\B(?=(\d{3})+$)/g, " ");
+    return wide ? [groups] : groups.split(" ");
+  };
+  const end = body - (tall ? 330 : 230);
   pen.font = sans(100);
-  const widest = Math.max(...groups.map((group) => pen.measureText(group).width));
-  const size = Math.min(((WIDTH - SIDE * 2) / widest) * 100, (end - start) / (groups.length * 0.8), 760);
+  const final = inThrees(String(value));
+  const widest = Math.max(...final.map((group) => pen.measureText(group).width));
+  const size = Math.min((width / widest) * 100, (end - start) / (final.length * 0.8), 700);
   pen.font = sans(size);
-  groups.forEach((group, i) => pen.fillText(group, SIDE - size * 0.04, end - (groups.length - 1 - i) * size * 0.8));
+  // while it counts, every digit keeps its place
+  const now = String(counted(value, seconds, 0)).padStart(String(value).length, "0");
+  const step = pen.measureText("0").width, gap = pen.measureText(" ").width;
+  inThrees(now).forEach((group, i) => {
+    const base = end - (final.length - 1 - i) * size * 0.8;
+    let x = SIDE - size * 0.04;
+    if (now === String(value)) return pen.fillText(group, x, base);
+    for (const digit of group) {
+      pen.fillText(digit, x, base);
+      x += digit === " " ? gap : step;
+    }
+  });
 
-  pen.font = sans(tall ? 60 : 44);
-  const next = write(pen, place, SIDE, end + (tall ? 110 : 76), WIDTH - SIDE * 2, tall ? 60 : 44, 1.1);
+  pen.globalAlpha = ramp(seconds, 5.2, 5.8);
+  pen.font = sans(tall ? 56 : 44);
+  const next = write(pen, place, SIDE, end + (tall ? 92 : 76), width, tall ? 56 : 44, 1.1);
   if (line && tall) {
-    pen.font = sans(40, 500);
-    write(pen, line, SIDE, next + 4, 900, 40);
+    pen.font = sans(38, 500);
+    write(pen, line, SIDE, next, 900, 38);
   }
-  address(pen, height - (tall ? 90 : -14), INK);
+  pen.globalAlpha = 1;
+  address(pen, format, colour.ink);
 }

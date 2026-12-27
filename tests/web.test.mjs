@@ -7,6 +7,7 @@ import { agreement, PI, STEPS } from "../web/series.js";
 import { STORY } from "../web/story.js";
 import { TEXTS } from "../web/texts.js";
 import { CODE } from "../web/code.js";
+import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
@@ -104,4 +105,19 @@ test("ohne Verbindung fehlt keine Datei", () => {
     .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, "/").split("/web/")[1]);
   assert.deepEqual(files.filter((name) => !optional.test(name) && !listed.includes(name)), []);
   assert.deepEqual(listed.filter((name) => name !== "./" && !existsSync(new URL(name, web))), []);
+});
+
+test("der Klang besteht nur aus den Ziffern", () => {
+  const noise = PI.slice(0, 900).repeat(200);
+  const [one, other] = ["14031988", "26101995"].map((date) => waveOf(noise, date));
+  assert.ok(one.every((sample) => Math.abs(sample) <= 1));
+  // das Rauschen ist für alle gleich, danach hat jedes Datum seine eigene Welle
+  assert.deepEqual(one.slice(0, SPEED), other.slice(0, SPEED));
+  assert.notDeepEqual(one.slice(SPEED * 3, SPEED * 3 + 100), other.slice(SPEED * 3, SPEED * 3 + 100));
+  // am Ende stößt jede Ziffer in ihre Richtung: 0 bis 4 zieht, 5 bis 9 drückt
+  for (const { digit, loud, time } of beatsOf({ digits: "14031988" })) {
+    const at = Math.round(time * SPEED);
+    assert.ok(loud && (one[at + 20] - one[at + 9000]) * (digit - 4.5) > 0, `Ziffer ${digit} bei ${time} s`);
+  }
+  assert.ok(waveOf(noise, "").length < SLOW * SPEED, "ohne Treffer bleibt nur Rauschen");
 });

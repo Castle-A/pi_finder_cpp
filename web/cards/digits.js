@@ -1,51 +1,57 @@
-import { address, fit, INK, LIGHT, MARK, mono, QUIET, sans, SIDE, WIDTH } from "./brush.js";
+import { address, fit, ground, mono, ramp, sans, SIDE } from "./brush.js";
 import { PI } from "../series.js";
 
-const COLUMNS = 16;
-
 /** π from its first digit on, a jump, and then the date between its real neighbours. */
-export function digits(pen, height, { title, later, point, before, digits: date, after, position }) {
-  const tall = height > WIDTH;
-  pen.fillStyle = INK;
-  pen.fillRect(0, 0, WIDTH, height);
-  const width = WIDTH - SIDE * 2, cell = width / COLUMNS, size = cell * 1.12, row = cell * 1.42;
-  const rows = tall ? 9 : 3;
+export function digits(pen, format, { title, later, point, before, digits: date, after, value, beats }, colour, seconds) {
+  const { body } = format, tall = body > 1080;
+  ground(pen, format.width, colour.ink);
+  const width = format.width - SIDE * 2, columns = Math.round(width / 58.5), cell = width / columns, size = cell * 1.12, row = cell * 1.42;
+  const rows = tall ? 6 : 3;
   // never show more digits than there are before the date
-  const shown = Math.min(PI.length, rows * COLUMNS - 2, Math.max(0, position - 1 - before.length));
-  let y = tall ? 250 : 130;
+  const shown = Math.min(PI.length, rows * columns - 2, Math.max(0, value - 1 - before.length));
+  let y = tall ? 120 : 130;
   pen.textAlign = "center";
   pen.font = mono(size);
+  const typed = Math.max(4, (shown + 2) * Math.min(1, seconds / 1.5));
   [...`3${point}${PI.slice(0, shown)}`].forEach((digit, i) => {
-    pen.fillStyle = i < 2 ? LIGHT : QUIET;
-    pen.globalAlpha = i < 2 ? 1 : Math.max(0.16, 0.8 - (Math.floor(i / COLUMNS) / rows) * 0.75);
-    pen.fillText(digit, SIDE + (i % COLUMNS + 0.5) * cell, y + Math.floor(i / COLUMNS) * row);
+    if (i >= typed) return;
+    pen.fillStyle = i < 2 ? colour.light : colour.quiet;
+    pen.globalAlpha = i < 2 ? 1 : Math.max(0.16, 0.8 - (Math.floor(i / columns) / rows) * 0.75);
+    pen.fillText(digit, SIDE + (i % columns + 0.5) * cell, y + Math.floor(i / columns) * row);
   });
+  pen.textAlign = "left";
+  y += rows * row + (tall ? 34 : 14);
+  pen.globalAlpha = ramp(seconds, 0.9, 1.1);
+  pen.fillStyle = colour.light;
+  pen.font = sans(tall ? 46 : 42, 500);
+  pen.fillText(later(Math.round((value - 1 - before.length - shown) * ramp(seconds, 0.9, 1.9))), SIDE, y);
   pen.globalAlpha = 1;
-  pen.textAlign = "left";
-  y += rows * row + (tall ? 50 : 14);
-  pen.fillStyle = LIGHT;
-  pen.font = sans(tall ? 50 : 42, 500);
-  pen.fillText(later(position - 1 - before.length - shown), SIDE, y);
 
-  y += tall ? 120 : 90;
-  pen.fillStyle = "#587c6b";
-  pen.font = mono(size);
-  pen.fillText(before, SIDE, y);
-  const large = fit(pen, date, mono, width, 260);
+  // digit by digit, each when it is heard
+  const line = (text, from, x, base, font, lit) => {
+    pen.font = font;
+    const step = pen.measureText("0").width;
+    [...text].forEach((digit, i) => {
+      const since = seconds - beats[from + i].time;
+      pen.fillStyle = since >= 0 ? lit : colour.late;
+      pen.globalAlpha = since >= 0 ? 1 : 0.35;
+      pen.fillText(digit, x + i * step, base - (since > 0 && since < 0.2 && lit === colour.mark ? Math.sin((since / 0.2) * Math.PI) * 14 : 0));
+    });
+    pen.globalAlpha = 1;
+    return step * text.length;
+  };
+  y += tall ? 106 : 90;
+  line(before, 0, SIDE, y, mono(size), colour.faint);
+  const large = fit(pen, date, mono, width, tall ? 260 : 190);
   y += large * 0.98;
-  pen.fillStyle = MARK;
-  pen.font = mono(large);
-  pen.fillText(date, SIDE - large * 0.03, y);
+  const long = line(date, before.length, SIDE - large * 0.03, y, mono(large), colour.mark);
   y += size * 1.5;
-  pen.fillStyle = "#587c6b";
   pen.font = mono(size);
-  pen.textAlign = "right";
-  pen.fillText(after, WIDTH - SIDE, y);
-  pen.textAlign = "left";
+  line(after, before.length + date.length, (format.width > 1080 ? SIDE + long : format.width - SIDE) - pen.measureText(after).width, y, mono(size), colour.faint);
 
-  const heading = fit(pen, title, sans, width, tall ? 100 : 82);
-  pen.fillStyle = LIGHT;
+  const heading = fit(pen, title, sans, width, tall ? 96 : 82);
+  pen.fillStyle = colour.light;
   pen.font = sans(heading);
-  pen.fillText(title, SIDE, height - (tall ? 300 : 150));
-  address(pen, height - (tall ? 140 : 0), QUIET);
+  pen.fillText(title, SIDE, body - 150);
+  address(pen, format, colour.quiet);
 }
