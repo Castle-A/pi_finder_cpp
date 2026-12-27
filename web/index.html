@@ -53,6 +53,7 @@
             <div id="date-more" class="more" hidden>
               <p class="buttons after">
                 <button type="button" id="share-open" data-t="shareOpen"></button>
+                <button type="button" id="duo-open" data-t="invite"></button>
                 <button type="button" id="listen" data-t="listen"></button>
               </p>
               <p class="hint" id="listen-help" data-t="listenHelp"></p>
@@ -167,7 +168,6 @@
                 <button type="button" id="pair-image" data-t="pairImage"></button>
                 <button type="button" id="invite" data-t="invite"></button>
               </p>
-              <p id="invite-said" class="hint" role="status"></p>
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@
       <div class="sheet">
         <div class="head">
           <h2 id="share-title" data-t="shareTitle"></h2>
-          <button type="button" id="card-close"><span aria-hidden="true">×</span><span class="unseen" data-t="close"></span></button>
+          <button type="button" class="shut" id="card-close"><span aria-hidden="true">×</span><span class="unseen" data-t="close"></span></button>
         </div>
         <div class="preview">
           <canvas id="card" role="img" aria-labelledby="share-title"></canvas>
@@ -237,6 +237,10 @@
               <button type="button" data-pick="colour" data-value="cherry"><span class="unseen" data-t="cherry"></span></button>
             </div>
           </div>
+          <div class="switches">
+            <button type="button" class="switch" id="with-date" data-flip="date"><span data-t="withDate"></span></button>
+            <button type="button" class="switch" id="with-sound" data-flip="sound"><span data-t="withSound"></span></button>
+          </div>
           <div class="formats" role="group" aria-labelledby="t-formats">
             <span class="unseen" id="t-formats" data-t="formats"></span>
             <button type="button" data-pick="format" data-value="story"><i></i><span data-t="story"></span></button>
@@ -250,9 +254,32 @@
           <button type="button" id="card-make" data-t="make" hidden></button>
           <button type="button" id="card-send" data-t="send"></button>
           <button type="button" id="card-save" data-t="save"></button>
-          <p data-t="shareHelp"></p>
+          <p id="card-note"></p>
         </div>
       </div>
+    </dialog>
+    <dialog id="duo" aria-labelledby="duo-title">
+      <div class="head">
+        <h2 id="duo-title" tabindex="-1" autofocus></h2>
+        <button type="button" class="shut" id="duo-close"><span aria-hidden="true">×</span><span class="unseen" data-t="close"></span></button>
+      </div>
+      <div id="duo-said" role="status"></div>
+      <ol id="duo-steps">
+        <li data-t="duoOne"></li>
+        <li data-t="duoTwo"></li>
+        <li data-t="duoThree"></li>
+      </ol>
+      <button type="button" class="switch" id="duo-switch"><span data-t="duoShow"></span></button>
+      <div class="actions">
+        <button type="button" id="duo-send"></button>
+        <button type="button" id="duo-picture" data-t="pairImage"></button>
+      </div>
+      <p id="duo-note" role="status"></p>
+      <form id="duo-form" novalidate>
+        <label for="duo-date" id="duo-label"></label>
+        <input id="duo-date" inputmode="numeric" autocomplete="off" maxlength="10" />
+        <button type="submit" data-t="duoCompare"></button>
+      </form>
     </dialog>
     <footer>
       <button type="button" id="install" data-t="install" hidden></button>

@@ -18,7 +18,7 @@ finder.play(EXAMPLE, PI.slice(start - 14, start), PI.slice(start + 6, start + 20
 export const showSearch = finder.play;
 
 /** Starts the calendar. `load` brings the table with the positions of all days. `share` opens the picture of two days. */
-export function startCalendar(load, { say, number, distance, language, share }) {
+export function startCalendar(load, { say, number, distance, language, share, duo }) {
   const mark = writeCode("calendar");
   let told = [0, 0, 0];
   const tell = (...values) => {
@@ -29,14 +29,13 @@ export function startCalendar(load, { say, number, distance, language, share }) 
     mark(read < 1e9 ? Math.floor(performance.now() / 260) % 4 : -1);
   };
   const map = calendar($("#calendar"), { load, tell, language, pick: (date) => form.pick(date) });
-  const form = compare(map, { say, number, distance, language, share });
+  const form = compare(map, { say, number, distance, share, duo });
   return {
     write() {
       if (told[2]) tell(...told);
       form.write();
       map.paint();
     },
-    invite: form.invite,
   };
 }
 

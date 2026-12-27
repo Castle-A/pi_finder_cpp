@@ -9,7 +9,7 @@ import { isPaused } from "./motion.js";
 
 const $ = (selector) => document.querySelector(selector);
 const DESIGNS = { wheel, digits, map, poster, wave };
-const choice = { design: "wheel", colour: "forest", format: "story", kind: "still" };
+const choice = { design: "wheel", colour: "forest", format: "story", kind: "still", date: true, sound: true };
 let content, say, work, ready, address, preview;
 
 function paint(canvas, name, format, scale = 1, seconds = Infinity) {
@@ -17,9 +17,15 @@ function paint(canvas, name, format, scale = 1, seconds = Infinity) {
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, 0, format.top * scale);
-  DESIGNS[name](pen, format, content, COLOURS[choice.colour], seconds);
+  DESIGNS[name](pen, format, view(), COLOURS[choice.colour], seconds);
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
+
+/** What the picture says. Without the date, question marks take its place, and designs that would give it away are left out. */
+const REVEALING = ["map", "wave"];
+const hidden = () => content.secret || !choice.date;
+const view = () => (hidden() && content.digits ? { ...content, digits: "?".repeat(content.digits.length) } : content);
+const designs = () => (hidden() ? content.designs.filter((name) => !REVEALING.includes(name)) : content.designs);
 
 /** The finished film takes the place of the drawing, with its sound. */
 function showFilm() {
@@ -40,10 +46,14 @@ function show() {
   work?.abort();
   work = ready = undefined;
   showFilm();
+  if (!designs().includes(choice.design)) choice.design = designs()[0];
+  for (const button of document.querySelectorAll("#share [data-flip]")) button.setAttribute("aria-pressed", choice[button.dataset.flip]);
+  $("#with-date").hidden = Boolean(content.secret);
+  $("#with-sound").hidden = choice.kind === "still";
   for (const button of document.querySelectorAll("#share [data-pick]")) {
     const { pick, value } = button.dataset;
     if (pick === "design") {
-      button.hidden = !content.designs.includes(value);
+      button.hidden = !designs().includes(value);
       if (!button.hidden) paint(button.querySelector("canvas"), value, FORMATS.square, 0.25);
     }
     button.setAttribute("aria-pressed", choice[pick] === value);
@@ -65,6 +75,7 @@ function state(text = "") {
   $("#card-make").disabled = Boolean(work);
   $("#card-send").hidden = making || !navigator.share;
   $("#card-save").hidden = making;
+  $("#card-note").textContent = hidden() && !content.secret && content.value ? say("dateHidden") : "";
   $("#card-said").textContent = text || say(ready ? "filmReady" : `${choice.format}For`);
 }
 
@@ -79,7 +90,6 @@ async function file() {
 export async function openShare(next, words) {
   content = next;
   say = words.say;
-  if (!content.designs.includes(choice.design)) choice.design = content.designs[0];
   const fonts = ['700 40px "Familjen Grotesk"', '500 40px "Familjen Grotesk"', '600 40px "Martian Mono"'].map((font) => document.fonts.load(font));
   const [films] = await Promise.all([canFilm(), ...fonts]);
   $("#kinds").hidden = !films;
@@ -94,12 +104,18 @@ for (const button of document.querySelectorAll("#share [data-pick]"))
     show();
   });
 
+for (const button of document.querySelectorAll("#share [data-flip]"))
+  button.addEventListener("click", () => {
+    choice[button.dataset.flip] = !choice[button.dataset.flip];
+    show();
+  });
+
 $("#card-make").addEventListener("click", async () => {
   const mine = (work = new AbortController());
   const { design, format } = choice;
   state(say("filmWork", { percent: 0 }));
   try {
-    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], content.sound, {
+    const made = await film((canvas, seconds) => paint(canvas, design, FORMATS[format], 1, seconds), FORMATS[format], choice.sound ? content.sound : null, {
       signal: mine.signal,
       progress: (part) => ($("#card-said").textContent = say("filmWork", { percent: Math.round(part * 100) })),
     });

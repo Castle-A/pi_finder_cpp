@@ -2,9 +2,7 @@ import { longForm } from "./dates.js";
 import { listDays, written } from "./days.js";
 import { beatsOf, SPEED } from "./wave.js";
 
-let days;
-const find = (buffer, { day, month, year }) => {
-  days ??= listDays(buffer);
+const find = (days, { day, month, year }) => {
   const time = Date.UTC(year, month - 1, day);
   return days.find(({ date }) => date.getTime() === time);
 };
@@ -20,7 +18,8 @@ function time(position) {
 
 /** What the pictures say about one birthday. `hit` is its entry in the table, or null if it is missing. */
 export function birthdayCard(buffer, date, hit, { say, number, distance, point }) {
-  const marks = [find(buffer, date)];
+  const days = listDays(buffer);
+  const marks = [find(days, date)];
   const digits = longForm(date);
   if (!hit) return { designs: ["map", "poster"], title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
   return {
@@ -43,9 +42,8 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
   };
 }
 
-/** What they say about two days, as entries of listDays(). Their sound is one date after the other. */
-export function pairCard(buffer, [a, b], { say, number, distance }) {
-  days ??= listDays(buffer);
+/** What they say about two days, as entries of listDays(). `secret` keeps the dates out of the picture. Their sound is one date after the other. */
+export function pairCard(buffer, [a, b], { say, number, distance }, secret = false) {
   const gap = Math.abs(a.position - b.position);
   return {
     designs: ["map", "poster"],
@@ -55,7 +53,8 @@ export function pairCard(buffer, [a, b], { say, number, distance }) {
     number,
     line: say("cardPairLine", { distance: distance(gap) }),
     sound: (written(a) + written(b)).replaceAll(".", ""),
-    days,
+    secret,
+    days: listDays(buffer),
     marks: [a, b],
   };
 }

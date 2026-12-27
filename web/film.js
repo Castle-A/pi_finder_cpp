@@ -39,14 +39,14 @@ async function addSound(muxer, config, date) {
 
 /**
  * Turns a design into an MP4 file, frame by frame and with the sound of the date.
- * `draw(canvas, seconds)` paints one frame. `signal` stops the work.
+ * `draw(canvas, seconds)` paints one frame. `date` is what sounds, or null for a silent film. `signal` stops the work.
  */
 export async function film(draw, { width, height }, date, { progress, signal }) {
   failure.error = undefined;
   const { Muxer, ArrayBufferTarget } = await import("./mp4.js");
   const size = { width, height };
   const video = await supported(VideoEncoder, VIDEO, { ...size, bitrate: BITS, framerate: RATE });
-  const audio = "AudioEncoder" in window && (await supported(AudioEncoder, AUDIO, { sampleRate: SPEED, numberOfChannels: 1, bitrate: 128_000 }));
+  const audio = date !== null && "AudioEncoder" in window && (await supported(AudioEncoder, AUDIO, { sampleRate: SPEED, numberOfChannels: 1, bitrate: 128_000 }));
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     fastStart: "in-memory",

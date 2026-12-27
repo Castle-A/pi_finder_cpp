@@ -8,6 +8,8 @@ import { STORY } from "../web/story.js";
 import { TEXTS } from "../web/texts.js";
 import { CODE } from "../web/code.js";
 import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
+import { listDays } from "../web/days.js";
+import { readLink, writeLink } from "../web/link.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
@@ -120,4 +122,14 @@ test("der Klang besteht nur aus den Ziffern", () => {
     assert.ok(loud && (one[at + 20] - one[at + 9000]) * (digit - 4.5) > 0, `Ziffer ${digit} bei ${time} s`);
   }
   assert.ok(waveOf(noise, "").length < SLOW * SPEED, "ohne Treffer bleibt nur Rauschen");
+});
+
+test("ein Link für zwei übersteht den Weg hin und zurück", () => {
+  const days = listDays(table("lang"));
+  const [a, b] = [days[longSlot({ day: 26, month: 10, year: 1995 })], days[longSlot({ day: 20, month: 7, year: 1969 })]];
+  assert.equal(writeLink([{ day: a }]), "#duo=26101995");
+  assert.equal(writeLink([{ day: a, hidden: true }, { day: b }]), "#duo=p15480-20071969");
+  assert.deepEqual(readLink("#duo=p15480-20071969", days), [{ day: a, hidden: true }, { day: b, hidden: false }]);
+  // falsche Tage, fehlende Tage und fremde Zeichen öffnen nichts
+  for (const wrong of ["#duo=31021995", "#duo=18091947", "#duo=p0", "#duo=p7", "#duo=26101995-", "#duo=<b>", "#other"]) assert.deepEqual(readLink(wrong, days), []);
 });

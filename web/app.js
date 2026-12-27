@@ -1,6 +1,8 @@
 import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
 import { birthdayCard, pairCard } from "./cards.js";
+import { listDays } from "./days.js";
 import { Dial } from "./dial.js";
+import { startDuo } from "./duo.js";
 import { EXTRAS } from "./extras.js";
 import { writeHistory } from "./history.js";
 import "./install.js";
@@ -53,7 +55,7 @@ function write() {
   for (const cell of document.querySelectorAll("[data-p]")) cell.textContent = number(Number(cell.dataset.p), { style: "percent", maximumFractionDigits: cell.dataset.p > 0.999 ? 3 : 1 });
   for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", button.dataset.lang === lang);
   $("#calendar").setAttribute("aria-label", t.mapLabel);
-  for (const id of ["first", "second"]) $(`#${id}`).placeholder = t.datePlaceholder;
+  for (const id of ["first", "second", "duo-date"]) $(`#${id}`).placeholder = t.datePlaceholder;
   calendar?.write();
   writeRace?.();
   show("date");
@@ -96,6 +98,7 @@ for (const button of document.querySelectorAll("[data-date]"))
 let latest = 0;
 let cake;
 let card;
+let found; // the date that was searched last
 let heard = ""; // the date as it sounds, empty if π does not contain it
 $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -117,6 +120,8 @@ $("#date-form").addEventListener("submit", async (event) => {
     if (turn !== latest) return;
     card = () => birthdayCard(long, born, hit, { ...words, point: point() });
     heard = hit ? digits : "";
+    found = born;
+    $("#duo-open").hidden = !hit;
     $("#listen-help").dataset.t = hit ? "listenHelp" : "listenMissing";
     $("#listen-help").textContent = say($("#listen-help").dataset.t);
     $("#date-more").hidden = false;
@@ -180,15 +185,8 @@ $("#pause").addEventListener("click", () => {
 
 write();
 writeRace = startRace(words);
-calendar = startCalendar(() => load().then(([long]) => long), {
-  ...words,
-  share: async (days) => openShare(pairCard((await load())[0], days, words), words),
-});
-
-/** A link for two: the date stands behind the #, which browsers never send to the server. */
-function invited() {
-  const sent = parseDate(/^#duo=(\d{8})$/.exec(location.hash)?.[1] ?? "");
-  if (sent && sent.year >= FIRST_YEAR && sent.year <= LAST_YEAR) calendar.invite(withDots(longForm(sent)));
-}
-addEventListener("hashchange", invited);
-invited();
+const table = () => load().then(([long]) => long);
+const sharePair = async (days, secret) => openShare(pairCard(await table(), days, words, secret), words);
+const duo = startDuo({ ...words, list: async () => listDays(await table()), share: sharePair });
+$("#duo-open").addEventListener("click", async () => duo(listDays(await table())[longSlot(found)]));
+calendar = startCalendar(table, { ...words, share: sharePair, duo });

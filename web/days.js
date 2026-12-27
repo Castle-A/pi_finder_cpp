@@ -15,13 +15,17 @@ export const toneOf = (position) => mix(EARLY, LATE, 1 - Math.exp(-position / 1.
 /** 26.10.1995, for an entry of listDays(). */
 export const written = ({ date }) => date.toISOString().slice(0, 10).split("-").reverse().join(".");
 
+const lists = new WeakMap();
+
 /** All days of data/lang.bin, in the order of the calendar. */
 export function listDays(buffer) {
+  if (lists.has(buffer)) return lists.get(buffer);
   const view = new DataView(buffer);
   const days = [];
   for (let time = Date.UTC(FIRST_YEAR, 0, 1); time < Date.UTC(LAST_YEAR + 1, 0, 1); time += 864e5) {
     const date = new Date(time);
     days.push({ date, year: date.getUTCFullYear() - FIRST_YEAR, column: columnOf(date), position: view.getUint32(days.length * 12, true) });
   }
+  lists.set(buffer, days);
   return days;
 }

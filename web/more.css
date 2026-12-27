@@ -73,6 +73,114 @@
   }
 }
 
+/* two people */
+#duo {
+  width: min(100% - 1.5rem, 32rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1rem 1.25rem 1.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--light);
+  color: var(--ink);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#duo-said p {
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+#duo-said.result-of-two p:first-child {
+  font-size: clamp(1.9rem, 8.5vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+#duo-steps {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  text-align: left;
+}
+#duo-steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  counter-increment: step;
+}
+#duo-steps li::before {
+  content: counter(step);
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--light);
+  font-weight: 700;
+  line-height: 2rem;
+  text-align: center;
+}
+#duo-switch {
+  margin-top: 0.9rem;
+}
+#duo .actions {
+  margin-top: 0.8rem;
+}
+#duo-send {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--ink);
+}
+#duo-picture {
+  background: none;
+  color: var(--ink);
+}
+#duo-note {
+  margin-top: 0.6rem;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#duo-note:empty {
+  display: none;
+}
+#duo-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+#duo-label {
+  grid-column: 1 / -1;
+}
+#duo-date {
+  min-width: 0;
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--ink);
+  font: 600 1.1rem "Martian Mono", monospace;
+}
+#duo-date[aria-invalid="true"] {
+  border-color: var(--mark);
+}
+#duo-form button {
+  height: 3rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--light);
+  font: 600 1.1rem/1.2 "Familjen Grotesk", system-ui, sans-serif;
+}
+
 /* the picture to share: on a phone everything fits on one screen, and nothing covers anything */
 #share {
   width: 100%;
@@ -86,12 +194,13 @@
   color: var(--ink);
   overscroll-behavior: contain;
 }
-#share::backdrop {
+#share::backdrop,
+#duo::backdrop {
   background: rgb(16 36 29 / 0.8);
 }
 .sheet {
   display: grid;
-  grid-template-rows: auto minmax(9rem, 1fr) auto auto;
+  grid-template-rows: auto minmax(7rem, 1fr) auto auto;
   gap: 0.65rem;
   min-height: 100%;
   text-align: center;
@@ -106,14 +215,16 @@
 .head {
   position: relative;
 }
-#share h2 {
+#share h2,
+#duo h2 {
   font-size: 1.5rem;
   line-height: 2.75rem;
 }
-#share button {
+#share button,
+#duo button {
   cursor: pointer;
 }
-#card-close {
+.shut {
   position: absolute;
   top: 0;
   right: -0.4rem;
@@ -125,6 +236,16 @@
   background: none;
   color: var(--ink);
   font: 400 2rem/2.75rem "Familjen Grotesk", system-ui, sans-serif;
+}
+#duo h2 {
+  padding: 0.45rem 2.6rem;
+  outline: none;
+  line-height: 1.2;
+}
+@media (width < 23rem) {
+  #duo-form {
+    grid-template-columns: 1fr;
+  }
 }
 .preview {
   position: relative;
@@ -232,6 +353,34 @@
   place-items: center;
 }
 /* the shape of the format, drawn as a small frame */
+.switches {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif;
+}
+/* the little switch itself: dark and to the right when it is on */
+.switch::before {
+  content: "";
+  width: 2.7rem;
+  height: 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: radial-gradient(circle at 0.65rem 50%, var(--ink) 0.42rem, transparent 0.47rem);
+}
+.switch[aria-pressed="true"]::before {
+  background: radial-gradient(circle at calc(100% - 0.65rem) 50%, var(--mark) 0.42rem, var(--ink) 0.47rem);
+}
 .formats i {
   height: 1.5rem;
   aspect-ratio: 9 / 16;
@@ -325,6 +474,8 @@
   }
 }
 #share [hidden],
+#duo [hidden],
+.after [hidden],
 #install[hidden] {
   display: none;
 }
