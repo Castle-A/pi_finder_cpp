@@ -13,14 +13,11 @@ import { showSearch, startCalendar, startRace } from "./program.js";
 import { openShare, picture } from "./share.js";
 import { writeSteps } from "./steps.js";
 import { STORY } from "./story.js";
-import { LANGS, TEXTS } from "./texts.js";
+import { TEXTS } from "./texts.js";
 
 const $ = (selector) => document.querySelector(selector);
 const dial = new Dial($("#dial"));
-// the address changes with the language, the files stay where they are
-if (!$("base")) document.head.append(Object.assign(document.createElement("base"), { href: new URL("./", import.meta.url).href }));
-const wanted = [new URLSearchParams(location.search).get("lang"), document.documentElement.dataset.page, ...navigator.languages.map((l) => l.slice(0, 2))];
-let lang = wanted.find((l) => LANGS.includes(l)) ?? "en";
+let lang = document.documentElement.dataset.page ?? "en"; // written by tools/pages.mjs
 let calendar, writeRace;
 /** Last message of each output, so that a change of language can write it again. */
 const said = { date: () => [TEXTS[lang].start], other: () => [] };

@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script data-start>
+      // the short address opens the page in the language of the visitor
+      const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages.map((name) => name.slice(0, 2))];
+      location.replace(`${wanted.find((name) => ["de", "en", "fr"].includes(name)) ?? "en"}/${location.hash.startsWith("#duo=") ? "duo/" : ""}${location.hash}`);
+    </script>
     <title>Your birthday is in π</title>
     <meta name="description" content="Find your date of birth in the first billion decimals of π." />
     <meta name="theme-color" content="#cfdcd2" />
