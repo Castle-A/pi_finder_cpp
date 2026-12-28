@@ -2,27 +2,43 @@ import { COLOURS, END, FORMATS } from "./cards/brush.js";
 import { digits } from "./cards/digits.js";
 import { distance } from "./cards/distance.js";
 import { dots } from "./cards/dots.js";
+import { face } from "./cards/face.js";
 import { map } from "./cards/map.js";
 import { poster } from "./cards/poster.js";
 import { record } from "./cards/record.js";
 import { wave } from "./cards/wave.js";
 import { wheel } from "./cards/wheel.js";
 import { canFilm, film } from "./film.js";
+import { startPhoto } from "./photo.js";
+import { loadDigits } from "./wave.js";
 
 const $ = (selector) => document.querySelector(selector);
-const DESIGNS = { wheel, digits, map, wave, poster, distance, record, dots };
-/** `kind` is still, film or mute, a film without sound. */
-const choice = { design: "wheel", colour: "forest", format: "story", kind: "still" };
+const DESIGNS = { wheel, face, digits, map, wave, poster, distance, record, dots };
+/** `kind` is still, film or mute, a film without sound. `spot` is where the date stands in the portrait. */
+const choice = { design: "wheel", colour: "forest", format: "story", kind: "still", spot: "low" };
 let content, say, work, ready, address, preview;
+let decimals; // the beginning of π, for the portrait
 
 function paint(canvas, name, format, scale = 1, seconds = Infinity) {
   const width = Math.round(format.width * scale), height = Math.round(format.height * scale);
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, 0, format.top * scale);
-  DESIGNS[name](pen, format, content, COLOURS[choice.colour], seconds);
+  DESIGNS[name](pen, format, { ...content, decimals, photo: photo.get(), spot: choice.spot }, COLOURS[choice.colour], seconds);
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
+
+const isFace = () => choice.design === "face";
+const photo = startPhoto($("#card"), {
+  format: () => FORMATS[choice.format],
+  active: isFace,
+  moved(done, fresh) {
+    if (done) return show(fresh);
+    if (choice.kind === "still") drawCard();
+  },
+  failed: () => state(say("photoFailed")),
+});
+$("#photo-pick").addEventListener("click", photo.choose);
 
 /** The finished film takes the place of the drawing, with its sound. */
 function showFilm() {
@@ -37,8 +53,21 @@ function showFilm() {
   video.play().catch(() => {}); // some browsers want a tap first
 }
 
-/** Shows the choice. A film runs in the window as it will look, over and over. */
-function show() {
+/** The portrait is written digit by digit in front of the visitor, once, twice as fast as in the film. */
+function writeFace() {
+  const start = performance.now();
+  if (photo.get()) state(say("photoDraws"));
+  const step = (now) => {
+    const seconds = Math.max(0, (now - start) / 500);
+    drawCard(seconds < END ? seconds : Infinity);
+    if (seconds < END) preview = requestAnimationFrame(step);
+    else state();
+  };
+  preview = requestAnimationFrame(step);
+}
+
+/** Shows the choice. A film runs in the window as it will look, over and over. `fresh`: the portrait is new. */
+function show(fresh = false) {
   cancelAnimationFrame(preview);
   work?.abort();
   work = ready = undefined;
@@ -53,7 +82,7 @@ function show() {
     button.setAttribute("aria-pressed", choice[pick] === value);
   }
   state();
-  if (choice.kind === "still") return drawCard();
+  if (choice.kind === "still") return fresh && isFace() && decimals ? writeFace() : drawCard();
   const start = performance.now();
   const step = (now) => {
     drawCard(Math.max(0, (now - start) / 1000) % (END + 1));
@@ -64,17 +93,22 @@ function show() {
 
 /** Which buttons there are: a film has to be made first, then it can be shared. */
 function state(text = "") {
-  const making = choice.kind !== "still" && !ready;
+  const empty = isFace() && !photo.get(), making = choice.kind !== "still" && !ready && !empty;
+  $("#photo-pick").hidden = !empty;
+  $("#photo").hidden = !isFace() || empty || Boolean(work || ready);
+  $("#card").classList.toggle("loose", isFace() && !empty);
   $("#card-make").hidden = !making;
   $("#card-make").disabled = Boolean(work);
-  $("#card-send").hidden = making || !navigator.share;
-  $("#card-save").hidden = making;
-  $("#card-said").textContent = text || say(ready ? "filmReady" : `${choice.format}For`);
+  $("#card-send").hidden = making || empty || !navigator.share;
+  $("#card-save").hidden = making || empty;
+  $("#card-said").textContent = text || say(ready ? "filmReady" : empty ? "photoStays" : isFace() ? (choice.spot === "low" ? "photoHint" : "photoEyes") : `${choice.format}For`);
 }
 
 const nameOf = (end) => `pi-${choice.design}-${choice.format}.${end}`;
 async function file() {
   if (choice.kind !== "still") return new File([ready], nameOf("mp4"), { type: "video/mp4" });
+  cancelAnimationFrame(preview); // the portrait may still be being written
+  drawCard();
   const blob = await new Promise((done) => $("#card").toBlob(done, "image/png"));
   return new File([blob], nameOf("png"), { type: "image/png" });
 }
@@ -100,12 +134,21 @@ export async function openShare(next, words) {
   if (!films) choice.kind = "still";
   $("#share").showModal();
   show();
+  if (decimals || !content.designs.includes("face")) return;
+  try {
+    decimals = `3${await loadDigits()}`;
+    if (!work && !ready) show();
+  } catch {
+    // without its digits there is no portrait
+    content.designs = content.designs.filter((name) => name !== "face");
+    show();
+  }
 }
 
 for (const button of document.querySelectorAll("#share [data-pick]"))
   button.addEventListener("click", () => {
     choice[button.dataset.pick] = button.dataset.value;
-    show();
+    show(["design", "spot"].includes(button.dataset.pick));
   });
 
 $("#card-make").addEventListener("click", async () => {

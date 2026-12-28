@@ -60,7 +60,7 @@ export function waveOf(pi, date) {
 
 let decimals;
 /** The digits for the noise, computed by the C++ program in the visitor's browser. */
-const load = () =>
+export const loadDigits = () =>
   (decimals ??= new Promise((done, failed) => {
     const worker = new Worker("worker.js");
     worker.onmessage = ({ data }) => {
@@ -72,4 +72,4 @@ const load = () =>
     };
     worker.postMessage({ first: NOISE });
   }));
-export const recordingOf = async (date) => waveOf(await load(), date);
+export const recordingOf = async (date) => waveOf(await loadDigits(), date);

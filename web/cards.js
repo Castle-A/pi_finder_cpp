@@ -21,9 +21,9 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
   const days = listDays(buffer);
   const marks = [find(days, date)];
   const digits = longForm(date);
-  if (!hit) return { designs: ["map", "poster"], title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
+  if (!hit) return { designs: ["face", "map", "poster"], digits, title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
   return {
-    designs: ["wheel", "digits", "map", "wave", "poster", "distance", "record", "dots"],
+    designs: ["wheel", "face", "digits", "map", "wave", "poster", "distance", "record", "dots"],
     title: say("cardTitle"),
     place: say("cardPlace"),
     value: hit.position,

@@ -237,6 +237,7 @@
             <div class="group" role="group" aria-labelledby="t-withDates">
               <span id="t-withDates" data-t="withDates"></span>
               <button type="button" data-pick="design" data-value="wheel"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="wheel"></span></button>
+              <button type="button" data-pick="design" data-value="face"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="face"></span></button>
               <button type="button" data-pick="design" data-value="digits"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="digits"></span></button>
               <button type="button" data-pick="design" data-value="map"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="map"></span></button>
               <button type="button" data-pick="design" data-value="wave"><canvas aria-hidden="true"></canvas><span class="unseen" data-t="wave"></span></button>
@@ -272,9 +273,21 @@
             <button type="button" data-pick="format" data-value="square"><i></i><span data-t="square"></span></button>
             <button type="button" data-pick="format" data-value="wide"><i></i><span data-t="wide"></span></button>
           </div>
+          <div class="photo" id="photo" hidden>
+            <input type="file" id="photo-file" accept="image/*" hidden />
+            <button type="button" id="photo-other" data-t="photoOther"></button>
+            <div class="kinds" role="group" aria-labelledby="t-spots">
+              <span class="unseen" id="t-spots" data-t="spots"></span>
+              <button type="button" data-pick="spot" data-value="low" data-t="spotLow"></button>
+              <button type="button" data-pick="spot" data-value="band" data-t="spotBand"></button>
+              <button type="button" data-pick="spot" data-value="eyes" data-t="spotEyes"></button>
+            </div>
+            <label id="photo-near"><span data-t="photoZoom"></span><input type="range" id="photo-zoom" min="1" step="0.01" value="1" /></label>
+          </div>
           <p id="card-said" role="status"></p>
         </div>
         <div class="actions">
+          <button type="button" id="photo-pick" data-t="photoPick" hidden></button>
           <button type="button" id="card-make" data-t="make" hidden></button>
           <button type="button" id="card-send" data-t="send"></button>
           <button type="button" id="card-save" data-t="save"></button>
