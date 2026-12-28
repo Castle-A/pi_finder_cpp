@@ -9,6 +9,7 @@ import { record } from "./cards/record.js";
 import { wave } from "./cards/wave.js";
 import { wheel } from "./cards/wheel.js";
 import { canFilm, film } from "./film.js";
+import { passageOf } from "./passage.js";
 import { startPhoto } from "./photo.js";
 import { loadDigits } from "./wave.js";
 
@@ -17,14 +18,15 @@ const DESIGNS = { wheel, face, digits, map, wave, poster, distance, record, dots
 /** `kind` is still, film or mute, a film without sound. */
 const choice = { design: "wheel", colour: "forest", format: "story", kind: "still" };
 let content, say, work, ready, address, preview;
-let decimals; // the beginning of π, for the portrait
+let decimals; // the beginning of π, for the portrait without a photo and for a day that π does not contain
+let passage; // the digits around the date, for the portrait
 
 function paint(canvas, name, format, scale = 1, seconds = Infinity) {
   const width = Math.round(format.width * scale), height = Math.round(format.height * scale);
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, 0, format.top * scale);
-  DESIGNS[name](pen, format, { ...content, decimals, photo: photo.get() }, COLOURS[choice.colour], seconds);
+  DESIGNS[name](pen, format, { ...content, decimals: passage?.text ?? decimals, at: passage?.at, photo: photo.get() }, COLOURS[choice.colour], seconds);
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
 
@@ -32,13 +34,23 @@ const isFace = () => choice.design === "face";
 const photo = startPhoto($("#card"), {
   format: () => FORMATS[choice.format],
   active: isFace,
-  moved(done, fresh) {
+  async moved(done, fresh) {
+    if (fresh) await loadPassage();
     if (done) return show(fresh);
     if (choice.kind === "still") drawCard();
   },
   failed: () => state(say("photoFailed")),
 });
 $("#photo-pick").addEventListener("click", photo.choose);
+
+/** Only when there is a photo, and once for a date. Without a connection the first digits of π take their place. */
+async function loadPassage() {
+  if (passage || !content.sound) return;
+  const own = content;
+  state(say("photoLoads"));
+  const next = await passageOf(own.value).catch(() => undefined);
+  if (content === own) passage = next;
+}
 
 /** The finished film takes the place of the drawing, with its sound. */
 function showFilm() {
@@ -101,7 +113,7 @@ function state(text = "") {
   $("#card-make").disabled = Boolean(work);
   $("#card-send").hidden = making || empty || !navigator.share;
   $("#card-save").hidden = making || empty;
-  $("#card-said").textContent = text || say(ready ? "filmReady" : empty ? "photoStays" : isFace() ? "photoHint" : `${choice.format}For`);
+  $("#card-said").textContent = text || say(ready ? "filmReady" : empty ? (content.sound ? "photoStays" : "photoFirst") : isFace() ? "photoHint" : `${choice.format}For`);
 }
 
 const nameOf = (end) => `pi-${choice.design}-${choice.format}.${end}`;
@@ -128,15 +140,18 @@ export async function picture(card, design) {
 /** Opens the window with the designs that suit `next`: see `designs` in cards.js. */
 export async function openShare(next, words) {
   content = next;
+  passage = undefined;
   say = words.say;
   const [films] = await Promise.all([canFilm(), loadFonts()]);
   $("#kinds").hidden = !films;
   if (!films) choice.kind = "still";
   $("#share").showModal();
   show();
-  if (decimals || !content.designs.includes("face")) return;
+  if (!content.designs.includes("face")) return;
   try {
-    decimals = `3${await loadDigits()}`;
+    if (photo.get()) await loadPassage();
+    else if (decimals) return;
+    decimals ??= `3${await loadDigits()}`;
     if (!work && !ready) show();
   } catch {
     // without its digits there is no portrait

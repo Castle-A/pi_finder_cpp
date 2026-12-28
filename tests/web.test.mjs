@@ -11,6 +11,7 @@ import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
 import { listDays } from "../web/days.js";
 import { readLink, writeLink } from "../web/link.js";
 import { pairCard } from "../web/cards.js";
+import { excerpt } from "../web/passage.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
 import { longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "../web/dates.js";
@@ -35,7 +36,7 @@ test("jede Position der Tabellen stimmt", async () => {
   assert.equal(find("999999"), 762);
   assert.equal(PI, decimals.slice(0, PI.length));
 
-  for (const [name, first, last, form, slot] of [["lang", 1900, 2030, longForm, longSlot], ["kurz", 2000, 2099, shortForm, shortSlot]]) {
+  for (const [name, first, last, form, slot] of [["lang", 1900, 2030, longForm, longSlot], ["alt", 1600, 1899, longForm, (date) => longSlot(date, 1600)], ["kurz", 2000, 2099, shortForm, shortSlot]]) {
     const buffer = table(name);
     let count = 0, checked = 0, missing = 0;
     for (const date of days(first, last)) {
@@ -52,6 +53,29 @@ test("jede Position der Tabellen stimmt", async () => {
     assert.equal(buffer.byteLength, count * 12);
     assert.ok(checked > 300, `${name}: ${checked} geprüft`);
     assert.ok(missing <= 10, `${name}: ${missing} fehlen`);
+  }
+});
+
+test("ein Ausschnitt von π enthält das Datum an der richtigen Stelle", () => {
+  // zwei Stücke mit erfundenen Ziffern, gepackt wie in pi-digits
+  const digit = (i) => (i < 0 ? 0 : (i * 7919 + Math.floor(i / 11) * 31) % 10);
+  const piece = (n) => {
+    const bytes = new Uint8Array(510_500);
+    for (let i = 0; i < bytes.length / 5; i++) {
+      let bits = 0n;
+      for (let k = 0; k < 4; k++) bits = (bits << 10n) | BigInt([0, 1, 2].reduce((sum, j) => sum * 10 + digit(n * 1_200_000 - 24_000 + i * 12 + k * 3 + j), 0));
+      for (let k = 0; k < 5; k++) bytes[i * 5 + k] = Number((bits >> BigInt(32 - 8 * k)) & 255n);
+    }
+    return bytes;
+  };
+  const pieces = [piece(0), piece(1)];
+  for (const position of [1, 500, 24_000, 24_001, 24_002, 1_200_000, 1_200_001, 2_399_999]) {
+    const { text, at } = excerpt(pieces[Math.floor((position - 1) / 1_200_000)], position);
+    for (let i = Math.max(0, at - 24_000); i < at + 1_200; i++) {
+      const wanted = position - 1 + i - at;
+      if (Number(text[i]) !== (wanted < 0 ? 3 : digit(wanted))) assert.fail(`${position}: ${i}`);
+    }
+    assert.equal(text.length, at + 1_200);
   }
 });
 
@@ -103,7 +127,7 @@ test("im Wettlauf gehen beide Suchen ehrlich vor", () => {
 test("ohne Verbindung fehlt keine Datei", () => {
   const web = new URL("../web/", import.meta.url);
   const listed = readFileSync(new URL("sw.js", web), "utf8").match(/const FILES = \[([^\]]*)\]/)[1].match(/"[^"]+"/g).map((name) => name.slice(1, -1));
-  const optional = /^(anim|fonts\/LICENSE|icons\/(512|maskable)|build\.sh|og\/|(de|en|fr)\/|sw\.js|index\.html)/;
+  const optional = /^(anim|data\/alt|fonts\/LICENSE|icons\/(512|maskable)|build\.sh|og\/|(de|en|fr)\/|sw\.js|index\.html)/;
   const files = readdirSync(web, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
     .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, "/").split("/web/")[1]);
   assert.deepEqual(files.filter((name) => !optional.test(name) && !listed.includes(name)), []);

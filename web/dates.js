@@ -21,9 +21,11 @@ export function withDots(text) {
 const DAY = 86_400_000;
 export const FIRST_YEAR = 1900;
 export const LAST_YEAR = 2030;
+/** Older days have a table of their own, data/alt.bin. It ends where the other one begins. */
+export const OLDEST_YEAR = 1600;
 
 /** Place of a date in the tables written by tools/date_index.cpp: one entry per day, in the order of the calendar. */
-export const longSlot = ({ day, month, year }) => (Date.UTC(year, month - 1, day) - Date.UTC(FIRST_YEAR, 0, 1)) / DAY;
+export const longSlot = ({ day, month, year }, first = FIRST_YEAR) => (Date.UTC(year, month - 1, day) - Date.UTC(first, 0, 1)) / DAY;
 export const shortSlot = ({ day, month, year }) => (Date.UTC(2000 + (year % 100), month - 1, day) - Date.UTC(2000, 0, 1)) / DAY;
 
 const NEIGHBOURS = 9;

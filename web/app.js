@@ -1,4 +1,4 @@
-import { FIRST_YEAR, LAST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
+import { FIRST_YEAR, LAST_YEAR, OLDEST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
 import { birthdayCard, inviteCard, pairCard } from "./cards.js";
 import { listDays, written } from "./days.js";
 import { Dial } from "./dial.js";
@@ -85,6 +85,16 @@ const load = () =>
     throw error;
   }));
 
+let older;
+/** The table of the days before FIRST_YEAR, only for those who ask for one. */
+const loadOlder = () =>
+  (older ??= fetch("data/alt.bin")
+    .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error("alt.bin"))))
+    .catch((error) => {
+      older = undefined;
+      throw error;
+    }));
+
 const date = $("#date");
 date.addEventListener("focus", () => load().catch(() => {}), { once: true });
 date.addEventListener("input", (event) => {
@@ -106,7 +116,7 @@ $("#date-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const turn = ++latest;
   const born = parseDate(date.value);
-  const wrong = !born ? "wrongDate" : born.year < FIRST_YEAR || born.year > LAST_YEAR ? "wrongYear" : null;
+  const wrong = !born ? "wrongDate" : born.year < OLDEST_YEAR || born.year > LAST_YEAR ? "wrongAge" : null;
   date.setAttribute("aria-invalid", Boolean(wrong));
   silence();
   $("#date-more").hidden = true;
@@ -115,7 +125,8 @@ $("#date-form").addEventListener("submit", async (event) => {
   show("date", () => [say("turning")]);
   try {
     const [long, short] = await load();
-    const hit = readEntry(long, longSlot(born));
+    const old = born.year < FIRST_YEAR;
+    const hit = old ? readEntry(await loadOlder(), longSlot(born, OLDEST_YEAR)) : readEntry(long, longSlot(born));
     const quick = readEntry(short, shortSlot(born));
     const digits = hit ? longForm(born) : shortForm(born);
     await dial.turnTo({ digits, ...(hit ?? quick) });
@@ -123,7 +134,7 @@ $("#date-form").addEventListener("submit", async (event) => {
     card = () => birthdayCard(long, born, hit, { ...words, point: point() });
     heard = hit ? digits : "";
     found = born;
-    $("#duo-open").hidden = !hit;
+    $("#duo-open").hidden = !hit || old; // the comparison knows the days since FIRST_YEAR
     $("#listen-help").dataset.t = hit ? "listenHelp" : "listenMissing";
     $("#listen-help").textContent = say($("#listen-help").dataset.t);
     $("#date-more").hidden = false;
@@ -133,7 +144,7 @@ $("#date-form").addEventListener("submit", async (event) => {
     cake = hit && lottie($("#cake"), "cake", { loop: false });
     show("date", () => [
       hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
-      ...(hit ? [say("distance", { distance: distance(hit.position) })] : [say("rare"), say("why")]),
+      ...(hit ? [say("distance", { distance: distance(hit.position) })] : [say(old ? "rareOld" : "rare"), say("why")]),
       say(hit && quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
     ]);
     // on a phone the buttons would stay below the edge of the screen

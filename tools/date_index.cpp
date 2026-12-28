@@ -9,18 +9,20 @@
 /**
  * Sucht alle Geburtsdaten auf einmal in einer Datei mit Dezimalstellen und schreibt eine kleine Tabelle für die Webseite.
  *   date_index PI.TXT lang.bin 8     jeder Tag von 1900 bis 2030 als TTMMJJJJ
+ *   date_index PI.TXT alt.bin 8 1600 1899     dasselbe für andere Jahre
  *   date_index PI.TXT kurz.bin 6     jeder Tag eines Jahrhunderts als TTMMJJ
  * Ein Eintrag: drei Zahlen zu 32 Bit (Position ab 1 oder 0, neun Ziffern davor, neun Ziffern danach), in der Reihenfolge des Kalenders.
  */
 int main(int argc, char** argv) {
-    if (argc != 4) {
-        std::cerr << "date_index PI.TXT AUSGABE.bin 6|8\n";
+    if (argc != 4 && argc != 6) {
+        std::cerr << "date_index PI.TXT AUSGABE.bin 6|8 [ERSTES_JAHR LETZTES_JAHR]\n";
         return 2;
     }
     const std::size_t length = std::stoul(argv[3]);
     const std::uint32_t modulus = length == 8 ? 100'000'000 : 1'000'000;
     // 2000 bis 2099: So ist auch der 29.02.00 dabei
-    const int first = length == 8 ? 1900 : 2000, last = length == 8 ? 2030 : 2099;
+    const int first = argc == 6 ? std::stoi(argv[4]) : length == 8 ? 1900 : 2000;
+    const int last = argc == 6 ? std::stoi(argv[5]) : length == 8 ? 2030 : 2099;
 
     std::unordered_map<std::uint32_t, std::uint32_t> slot_of;
     std::vector<bool> wanted(modulus);

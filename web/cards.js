@@ -1,4 +1,4 @@
-import { longForm } from "./dates.js";
+import { FIRST_YEAR, longForm } from "./dates.js";
 import { inOrder, listDays, written } from "./days.js";
 import { beatsOf, SPEED } from "./wave.js";
 
@@ -19,11 +19,11 @@ function time(position) {
 /** What the pictures say about one birthday. `hit` is its entry in the table, or null if it is missing. */
 export function birthdayCard(buffer, date, hit, { say, number, distance, point }) {
   const days = listDays(buffer);
-  const marks = [find(days, date)];
+  const old = date.year < FIRST_YEAR, marks = old ? [] : [find(days, date)]; // the map begins later
   const digits = longForm(date);
-  if (!hit) return { designs: ["face", "map", "poster"], digits, title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
+  if (!hit) return { designs: old ? ["face", "poster"] : ["face", "map", "poster"], digits, title: say("cardMissing"), place: say("cardZero"), value: 0, number, sound: "", days, marks };
   return {
-    designs: ["wheel", "face", "digits", "map", "wave", "poster", "distance", "record", "dots"],
+    designs: ["wheel", "face", "digits", "map", "wave", "poster", "distance", "record", "dots"].filter((name) => !old || name !== "map"),
     title: say("cardTitle"),
     place: say("cardPlace"),
     dated: say("cardDated", { date: `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}` }),
