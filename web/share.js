@@ -14,8 +14,8 @@ import { loadDigits } from "./wave.js";
 
 const $ = (selector) => document.querySelector(selector);
 const DESIGNS = { wheel, face, digits, map, wave, poster, distance, record, dots };
-/** `kind` is still, film or mute, a film without sound. `spot` is where the date stands in the portrait. */
-const choice = { design: "wheel", colour: "forest", format: "story", kind: "still", spot: "low" };
+/** `kind` is still, film or mute, a film without sound. */
+const choice = { design: "wheel", colour: "forest", format: "story", kind: "still" };
 let content, say, work, ready, address, preview;
 let decimals; // the beginning of π, for the portrait
 
@@ -24,7 +24,7 @@ function paint(canvas, name, format, scale = 1, seconds = Infinity) {
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, 0, format.top * scale);
-  DESIGNS[name](pen, format, { ...content, decimals, photo: photo.get(), spot: choice.spot }, COLOURS[choice.colour], seconds);
+  DESIGNS[name](pen, format, { ...content, decimals, photo: photo.get() }, COLOURS[choice.colour], seconds);
 }
 const drawCard = (seconds) => paint($("#card"), choice.design, FORMATS[choice.format], 1, seconds);
 
@@ -101,7 +101,7 @@ function state(text = "") {
   $("#card-make").disabled = Boolean(work);
   $("#card-send").hidden = making || empty || !navigator.share;
   $("#card-save").hidden = making || empty;
-  $("#card-said").textContent = text || say(ready ? "filmReady" : empty ? "photoStays" : isFace() ? (choice.spot === "low" ? "photoHint" : "photoEyes") : `${choice.format}For`);
+  $("#card-said").textContent = text || say(ready ? "filmReady" : empty ? "photoStays" : isFace() ? "photoHint" : `${choice.format}For`);
 }
 
 const nameOf = (end) => `pi-${choice.design}-${choice.format}.${end}`;
@@ -148,7 +148,7 @@ export async function openShare(next, words) {
 for (const button of document.querySelectorAll("#share [data-pick]"))
   button.addEventListener("click", () => {
     choice[button.dataset.pick] = button.dataset.value;
-    show(["design", "spot"].includes(button.dataset.pick));
+    show(button.dataset.pick === "design");
   });
 
 $("#card-make").addEventListener("click", async () => {

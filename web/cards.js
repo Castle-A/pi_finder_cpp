@@ -26,6 +26,7 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
     designs: ["wheel", "face", "digits", "map", "wave", "poster", "distance", "record", "dots"],
     title: say("cardTitle"),
     place: say("cardPlace"),
+    dated: say("cardDated", { date: `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}` }),
     value: hit.position,
     number,
     line: say("cardLine", { distance: distance(hit.position) }),

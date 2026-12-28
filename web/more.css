@@ -303,7 +303,7 @@
   display: grid;
   gap: 0.7rem;
 }
-/* the photo of the portrait: another one, the place of the date, and how close */
+/* the photo of the portrait: another one, and how close */
 .photo {
   display: flex;
   flex-wrap: wrap;
