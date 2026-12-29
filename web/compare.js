@@ -4,7 +4,7 @@ import { FIRST_YEAR, LAST_YEAR, parseDate, withDots } from "./dates.js";
 const $ = (selector) => document.querySelector(selector);
 
 /** Two dates on the map: where they are in π and how far apart. `share` opens their picture, `duo` the comparison with somebody else. */
-export function compare(map, { say, number, distance, share, duo }) {
+export function compare(map, { say, number, distance, near, share, duo }) {
   const inputs = [$("#first"), $("#second")];
   let lines = () => [];
   let next = 0;
@@ -52,7 +52,7 @@ export function compare(map, { say, number, distance, share, duo }) {
         return [
           say("gapDigits", { digits: number(gap) }),
           say("pairFirst", { date: written(order[0]) }),
-          say("gapLength", { distance: distance(gap) }),
+          `${say("gapLength", { distance: distance(gap) })} ${near(gap)}`.trim(),
           ...order.map((day) => say("gapPlace", { date: written(day), position: number(day.position) })),
           calendar,
         ];

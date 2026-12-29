@@ -1,7 +1,7 @@
-import { address, counted, fit, ground, ramp, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, lines, ramp, sans, SIDE, write } from "./brush.js";
 
 /** Nothing but the number, as large as it gets: three digits on each line, or all of them on one in a wide picture. */
-export function poster(pen, format, { title, place, line, order, value }, colour, seconds) {
+export function poster(pen, format, { title, place, way = [], order, value }, colour, seconds) {
   const { body } = format, tall = body > 1080, wide = format.width > body * 1.2;
   const width = format.width - SIDE * 2;
   ground(pen, format.width, colour.mark);
@@ -14,7 +14,7 @@ export function poster(pen, format, { title, place, line, order, value }, colour
     const groups = digits.replace(/\B(?=(\d{3})+$)/g, " ");
     return wide ? [groups] : groups.split(" ");
   };
-  const end = body - (tall ? 330 : 230);
+  const end = body - (tall ? 390 : order ? 335 : 290);
   pen.font = sans(100);
   const final = inThrees(String(value));
   const widest = Math.max(...final.map((group) => pen.measureText(group).width));
@@ -36,10 +36,7 @@ export function poster(pen, format, { title, place, line, order, value }, colour
   pen.globalAlpha = ramp(seconds, 5.2, 5.8);
   pen.font = sans(tall ? 56 : 44);
   const next = write(pen, place, SIDE, end + (tall ? 92 : 76), width, tall ? 56 : 44, 1.1);
-  const thin = (size) => sans(size, 500);
-  const small = order ? fit(pen, order, thin, width, tall ? 46 : 38) : 38;
-  pen.font = thin(small);
-  if (order || (line && tall)) write(pen, order ?? line, SIDE, next - (tall ? 0 : 6), width, small);
+  lines(pen, order ? [order, ...way] : way, SIDE, next - (tall ? 4 : 8), width, tall ? 42 : 34);
   pen.globalAlpha = 1;
   address(pen, format, colour.ink);
 }

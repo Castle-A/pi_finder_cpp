@@ -1,4 +1,5 @@
 import { FIRST_YEAR, LAST_YEAR, OLDEST_YEAR, longForm, longSlot, parseDate, readEntry, shortForm, shortSlot, withDots } from "./dates.js";
+import { citiesFor } from "./cities.js";
 import { birthdayCard, inviteCard, pairCard } from "./cards.js";
 import { listDays, written } from "./days.js";
 import { Dial } from "./dial.js";
@@ -31,7 +32,12 @@ const distance = (centimetres) =>
     : number(centimetres / 100_000, { style: "unit", unit: "kilometer", unitDisplay: "long", maximumFractionDigits: centimetres < 1_000_000 ? 1 : 0 });
 
 const point = () => (lang === "en" ? "." : ",");
-const words = { say, number, distance, language: () => lang };
+/** Two cities as far apart as this many digits, as a sentence. Empty if none fit. */
+const near = (digits) => {
+  const cities = citiesFor(digits);
+  return cities ? say("near", { from: cities[0][lang], to: cities[1][lang] }) : "";
+};
+const words = { say, number, distance, near, language: () => lang };
 
 function show(output, lines) {
   if (lines) said[output] = lines;
@@ -144,7 +150,7 @@ $("#date-form").addEventListener("submit", async (event) => {
     cake = hit && lottie($("#cake"), "cake", { loop: false });
     show("date", () => [
       hit ? say("found", { position: number(hit.position) }) : say("missing", { digits: longForm(born) }),
-      ...(hit ? [say("distance", { distance: distance(hit.position) })] : [say(old ? "rareOld" : "rare"), say("why")]),
+      ...(hit ? [[say("distance", { distance: distance(hit.position) }), near(hit.position)].join(" ").trim()] : [say(old ? "rareOld" : "rare"), say("why")]),
       say(hit && quick.position > hit.position ? "shortLater" : "short", { digits: shortForm(born), position: number(quick.position) }),
     ]);
     // on a phone the buttons would stay below the edge of the screen

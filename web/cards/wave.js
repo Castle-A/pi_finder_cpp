@@ -1,4 +1,4 @@
-import { address, counted, fit, ground, mono, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, lines, mono, sans, SIDE, write } from "./brush.js";
 import { PI } from "../series.js";
 import { CAUGHT, push, SLOW } from "../wave.js";
 
@@ -15,7 +15,7 @@ function curve(pen, list, x, width, middle, high) {
 }
 
 /** The sound wave of the date: noise first, then the repeated date, slower and slower, until its eight digits stand alone. */
-export function wave(pen, format, { title, waveText, time, value, digits, beats }, colour, seconds) {
+export function wave(pen, format, { title, waveText, time, value, digits, beats, way }, colour, seconds) {
   const tall = format.body > 1080;
   ground(pen, format.width, colour.paper);
   const width = format.width - SIDE * 2;
@@ -23,7 +23,7 @@ export function wave(pen, format, { title, waveText, time, value, digits, beats 
   pen.font = sans(fit(pen, title, sans, width, tall ? 110 : 84));
   pen.fillText(title, SIDE - 4, tall ? 150 : 140);
 
-  const middle = tall ? 530 : 420, high = tall ? 300 : 210;
+  const middle = tall ? 470 : 375, high = tall ? 270 : 180;
   const date = [...digits].map(Number);
   pen.fillRect(0, middle - 2, format.width, 4);
   if (seconds < CAUGHT) {
@@ -53,13 +53,14 @@ export function wave(pen, format, { title, waveText, time, value, digits, beats 
     pen.globalAlpha = 1;
     pen.textAlign = "left";
   }
-  const base = tall ? 930 : 730, size = tall ? 44 : 36;
+  const base = tall ? 815 : 640, size = tall ? 44 : 36;
   pen.fillStyle = colour.ink;
   pen.font = sans(size, 500);
   const under = write(pen, waveText, SIDE, base, width, size);
   const text = time(counted(value, seconds, 0));
-  const large = fit(pen, time(value), sans, width, tall ? 160 : 124);
+  const large = fit(pen, time(value), sans, width, tall ? 150 : 110);
   pen.font = sans(large);
   pen.fillText(text, SIDE - 4, under + large * 0.72);
+  lines(pen, way, SIDE, under + large * 0.72 + (tall ? 62 : 48), width, tall ? 40 : 32);
   address(pen, format, colour.ink);
 }

@@ -50,6 +50,17 @@ export function write(pen, text, x, y, width, size, height = 1.2) {
   return y + size * height;
 }
 
+/** One line below the other, each as small as it has to be. `y` is the first baseline. Returns the baseline after the last. */
+export function lines(pen, texts, x, y, width, size, weight = 500) {
+  const font = (size) => sans(size, weight);
+  for (const text of texts) {
+    pen.font = font(fit(pen, text, font, width, size));
+    pen.fillText(text, x, y);
+    y += size * 1.24;
+  }
+  return y;
+}
+
 /** One colour for everything, beyond the edges of the design too. */
 export function ground(pen, width, colour) {
   pen.fillStyle = colour;

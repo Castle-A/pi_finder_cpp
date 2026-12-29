@@ -11,6 +11,7 @@ import { beatsOf, SLOW, SPEED, waveOf } from "../web/wave.js";
 import { listDays } from "../web/days.js";
 import { readLink, writeLink } from "../web/link.js";
 import { pairCard } from "../web/cards.js";
+import { between, citiesFor } from "../web/cities.js";
 import { excerpt } from "../web/passage.js";
 import { EXTRAS } from "../web/extras.js";
 import { reads, trace } from "../web/kmp.js";
@@ -77,6 +78,16 @@ test("ein Ausschnitt von π enthält das Datum an der richtigen Stelle", () => {
     }
     assert.equal(text.length, at + 1_200);
   }
+});
+
+test("zwei Städte liegen etwa so weit auseinander wie die Ziffern lang sind", () => {
+  for (const digits of [2_500_000, 8_000_000, 28_915_579, 100_000_000, 412_345_678, 999_999_999]) {
+    const cities = citiesFor(digits);
+    assert.ok(Math.abs(between(...cities) / (digits / 100_000) - 1) <= 0.05, `${digits}: ${cities.map((city) => city.de)}`);
+    assert.equal(citiesFor(digits), cities);
+    for (const city of cities) for (const lang of ["de", "en", "fr"]) assert.ok(city[lang]);
+  }
+  assert.equal(citiesFor(400), null);
 });
 
 test("Eingabe eines Datums", () => {
@@ -180,7 +191,7 @@ test("ein Link für zwei übersteht den Weg hin und zurück", () => {
 test("der Vergleich sagt, welches Datum in π zuerst kommt", () => {
   const days = listDays(table("lang"));
   const [early, late] = [days[longSlot({ day: 26, month: 10, year: 1995 })], days[longSlot({ day: 20, month: 7, year: 1969 })]];
-  const words = { say: (key, values = {}) => `${key} ${Object.values(values)}`, number: String, distance: String };
+  const words = { say: (key, values = {}) => `${key} ${Object.values(values)}`, number: String, distance: String, language: () => "de" };
   // egal, wer zuerst eingegeben wurde
   for (const pair of [[early, late], [late, early]]) {
     const card = pairCard(table("lang"), pair, words);

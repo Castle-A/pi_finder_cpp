@@ -1,13 +1,13 @@
-import { address, counted, fit, ground, ramp, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, lines, ramp, sans, SIDE, write } from "./brush.js";
 
 const BILLION = 1e9;
 
 /** π as a record: a billion digits from the rim to the label, and the needle where the day is heard. */
-export function record(pen, format, { waveText, time, position, value }, colour, seconds) {
+export function record(pen, format, { waveText, time, position, value, way }, colour, seconds) {
   const { width, body } = format, tall = body > 1080, wide = width > body;
   ground(pen, width, colour.ink);
-  const radius = tall ? 325 : wide ? 420 : 235;
-  const [x, y] = tall ? [width / 2, 655] : wide ? [width - SIDE - radius, body / 2] : [width / 2, 490];
+  const radius = tall ? 290 : wide ? 420 : 220;
+  const [x, y] = tall ? [width / 2, 600] : wide ? [width - SIDE - radius, body / 2] : [width / 2, 465];
   const column = wide ? width - radius * 2 - SIDE * 3 : width - SIDE * 2;
   const size = tall ? 56 : wide ? 64 : 42;
   pen.fillStyle = colour.light;
@@ -61,12 +61,11 @@ export function record(pen, format, { waveText, time, position, value }, colour,
   pen.fillText("π", 0, label * 0.36);
   pen.restore();
 
-  const large = fit(pen, time(value), sans, column, tall ? 160 : wide ? 170 : 130), base = tall ? 1135 : wide ? 720 : 860;
+  const large = fit(pen, time(value), sans, column, tall ? 160 : wide ? 170 : 130), base = tall ? 1050 : wide ? 660 : 820;
   pen.fillStyle = colour.mark;
   pen.font = sans(large);
   pen.fillText(time(counted(value, seconds, 0)), SIDE - 4, base);
   pen.fillStyle = colour.light;
-  pen.font = sans(tall ? 44 : 36, 500);
-  pen.fillText(position, SIDE, base + (tall ? 72 : 60));
+  lines(pen, [position, ...way], SIDE, base + (tall ? 58 : 48), column, tall ? 38 : 32);
   address(pen, format, colour.quiet);
 }

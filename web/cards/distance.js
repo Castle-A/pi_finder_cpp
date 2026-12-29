@@ -1,7 +1,7 @@
-import { address, counted, fit, ground, mono, ramp, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, lines, mono, ramp, sans, SIDE, write } from "./brush.js";
 
 /** One centimetre for every digit: the way from the decimal point to the day, folded up until it fits into the picture. */
-export function distance(pen, format, { far, length, position, value, point }, colour, seconds) {
+export function distance(pen, format, { far, length, position, value, point, way }, colour, seconds) {
   const { width, body } = format, tall = body > 1080, wide = width > body;
   ground(pen, width, colour.paper);
   pen.fillStyle = colour.ink;
@@ -10,7 +10,7 @@ export function distance(pen, format, { far, length, position, value, point }, c
   const under = write(pen, far, SIDE, tall ? 150 : 116, width - SIDE * 2, size, 1.08) - size;
 
   // rows that turn round at each end
-  const top = under + (tall ? 90 : 70), bottom = body - (tall ? 420 : 370), rows = 5;
+  const top = under + (tall ? 90 : 70), bottom = body - (tall ? 480 : 420), rows = 5;
   const step = (bottom - top) / (rows - 1), bend = step / 2;
   const left = SIDE + bend, right = width - SIDE - bend, straight = right - left;
   const whole = rows * straight + (rows - 1) * Math.PI * bend;
@@ -55,11 +55,11 @@ export function distance(pen, format, { far, length, position, value, point }, c
     pen.fillText(`3${point}`, left - 10, top + (tall ? 62 : 52));
   }
 
-  const large = fit(pen, length(value), sans, wide ? 1300 : width - SIDE * 2, tall ? 160 : 140), base = body - (tall ? 230 : 180);
+  const large = fit(pen, length(value), sans, wide ? 1300 : width - SIDE * 2, tall ? 160 : 140), base = body - (tall ? 290 : 230);
   pen.fillStyle = colour.ink;
   pen.font = sans(large);
   pen.fillText(length(counted(value, seconds, 0)), SIDE - 4, base);
-  pen.font = sans(tall ? 44 : 36, 500);
-  pen.fillText(position, SIDE, base + (tall ? 78 : 58));
+  // the distance itself is the large number, so only the cities follow
+  lines(pen, [...way.slice(1), position], SIDE, base + (tall ? 74 : 56), width - SIDE * 2, tall ? 44 : 36);
   address(pen, format, colour.ink);
 }

@@ -1,4 +1,4 @@
-import { address, counted, fit, ground, ramp, sans, write } from "./brush.js";
+import { address, counted, fit, ground, lines, ramp, sans, write } from "./brush.js";
 import { gridOf, sprites, STEP, tonesOf } from "./mosaic.js";
 
 const LINE = 10, READ = 4.2; // height of a row of digits, and how long the film writes them. In pixels and seconds.
@@ -26,7 +26,7 @@ function maskOf(date, columns, rows) {
 /** The part of the card that the picture takes: above the text, and beside it in a wide card. */
 export function frameOf({ width, body }) {
   if (width > body) return { width: body, height: body };
-  return { width, height: body - (body > 1080 ? 260 : 220) };
+  return { width, height: body - (body > 1080 ? 350 : 290) };
 }
 
 /** Where the text starts, so that its date lies in the middle below the large one. `at` is its place in the text. */
@@ -39,7 +39,7 @@ function startOf({ length }, at, columns, rows) {
  * A photo made of nothing but digits of π, in their order: those around the date, or the first ones if `at` is missing.
  * Only their colour, size and weight follow the picture.
  */
-export function face(pen, format, { place, dated = place, value, number, digits, photo, decimals, at }, colour, seconds) {
+export function face(pen, format, { place, dated = place, way = [], value, number, digits, photo, decimals, at }, colour, seconds) {
   const { width, body } = format, wide = width > body, tall = body > 1080;
   ground(pen, width, colour.ink);
   if (!decimals) return;
@@ -84,7 +84,7 @@ export function face(pen, format, { place, dated = place, value, number, digits,
   const left = wide ? frame.width + 72 : 72, room = width - left - 72;
   const text = number(counted(value, seconds, 1)), small = tall ? 40 : wide ? 44 : 34;
   const size = fit(pen, number(value), sans, room, wide ? 150 : tall ? 116 : 92);
-  const base = wide ? body * 0.52 : body - (tall ? 116 : 106);
+  const base = wide ? body * 0.52 : body - (tall ? 116 : 106) - (way.length ? (tall ? 94 : 76) : 0);
   pen.fillStyle = colour.light;
   pen.font = sans(small, 500);
   if (wide) write(pen, dated, left, base + small * 1.7, room, small);
@@ -92,6 +92,9 @@ export function face(pen, format, { place, dated = place, value, number, digits,
   pen.fillStyle = colour.mark;
   pen.font = sans(size);
   pen.fillText(text, left - 3, base);
+  pen.fillStyle = colour.light;
+  if (wide) lines(pen, way, left, base + small * 3.2, room, 38);
+  else lines(pen, way, left, base + (tall ? 58 : 48), room, tall ? 38 : 32);
   if (wide) {
     pen.save();
     pen.translate(left - 72, 0);

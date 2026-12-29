@@ -8,7 +8,7 @@ const $ = (selector) => document.querySelector(selector);
  * Two people compare their days. The first sends a link, the second opens it, adds a day,
  * and can send the result back. `list` loads all days, `share` opens the picture of both, `enclose` draws the one that goes with the link.
  */
-export function startDuo({ say, number, distance, language, list, share, enclose }) {
+export function startDuo({ say, number, distance, near, language, list, share, enclose }) {
   const window = $("#duo"), input = $("#duo-date");
   /** One or two days, as entries of listDays(). */
   let people = [];
@@ -28,7 +28,7 @@ export function startDuo({ say, number, distance, language, list, share, enclose
     const lines = both
       ? [
           gap ? say("gapDigits", { digits: number(gap) }) : say("gapSame"),
-          ...(gap ? [first(), say("cardPairLine", { distance: distance(gap) })] : []),
+          ...(gap ? [first(), `${say("cardPairLine", { distance: distance(gap) })} ${near(gap)}`.trim()] : []),
           ...inOrder(people).map(told),
         ]
       : guest
@@ -83,7 +83,7 @@ export function startDuo({ say, number, distance, language, list, share, enclose
     const url = new URL(`${language()}/duo/${writeLink(people)}`, document.baseURI).href;
     const gap = people.length === 2 && Math.abs(people[0].position - people[1].position);
     const order = inOrder(people).map((day, i) => say(i ? "pairTwo" : "pairOne", { date: written(day), position: number(day.position) }));
-    const text = gap ? [say("duoReplyText", { digits: number(gap) }), ...order].join("\n") : say(people.length === 2 ? "gapSame" : "inviteText");
+    const text = gap ? [say("duoReplyText", { digits: number(gap) }), `${say("cardPairLine", { distance: distance(gap) })} ${near(gap)}`.trim(), ...order].join("\n") : say(people.length === 2 ? "gapSame" : "inviteText");
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
         // the link is part of the text, so that it stays with the picture

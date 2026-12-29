@@ -1,7 +1,7 @@
-import { address, counted, fit, ground, ramp, sans, SIDE, write } from "./brush.js";
+import { address, counted, fit, ground, lines, ramp, sans, SIDE } from "./brush.js";
 
 /** A billion digits as a thousand dots of a million each. They light up as far as the day. */
-export function dots(pen, format, { title, place, dotText, value, number }, colour, seconds) {
+export function dots(pen, format, { title, place, dotText, value, number, way }, colour, seconds) {
   const { width, body } = format, tall = body > 1080, wide = width > body;
   ground(pen, width, colour.ink);
   const inner = width - SIDE * 2;
@@ -10,7 +10,7 @@ export function dots(pen, format, { title, place, dotText, value, number }, colo
   pen.fillText(title, SIDE - 4, tall ? 150 : 130);
 
   const columns = wide ? 50 : 40, rows = 1000 / columns, top = tall ? 215 : 180;
-  const cell = Math.min(inner / columns, (body - top - (tall ? 460 : 340)) / rows);
+  const cell = Math.min(inner / columns, (body - top - (tall ? 520 : 400)) / rows);
   const last = Math.ceil(value / 1e6) - 1, lit = (last + 1) * ramp(seconds, 0, 5.4);
   for (let i = 0; i < 1000; i++) {
     const x = SIDE + (i % columns + 0.5) * cell, y = top + (Math.floor(i / columns) + 0.5) * cell;
@@ -20,12 +20,11 @@ export function dots(pen, format, { title, place, dotText, value, number }, colo
     pen.arc(x, y, cell * (own ? 0.75 : 0.34), 0, 7);
     pen.fill();
   }
-  const base = body - (tall ? 260 : 195);
+  const base = body - (tall ? 325 : 265);
   pen.fillStyle = colour.mark;
   pen.font = sans(tall ? 150 : 116);
   pen.fillText(number(counted(value, seconds, 0)), SIDE - 4, base);
   pen.fillStyle = colour.light;
-  pen.font = sans(tall ? 42 : 32, 500);
-  write(pen, `${place}. ${dotText}`, SIDE, base + (tall ? 66 : 50), inner, tall ? 42 : 32);
+  lines(pen, [`${place}. ${dotText}`, ...way], SIDE, base + (tall ? 64 : 48), inner, tall ? 42 : 32);
   address(pen, format, colour.quiet);
 }

@@ -1,12 +1,12 @@
-import { address, fit, ground, mono, ramp, sans, SIDE } from "./brush.js";
+import { address, fit, ground, lines, mono, ramp, sans, SIDE } from "./brush.js";
 import { PI } from "../series.js";
 
 /** π from its first digit on, a jump, and then the date between its real neighbours. */
-export function digits(pen, format, { title, later, point, before, digits: date, after, value, beats }, colour, seconds) {
+export function digits(pen, format, { title, later, point, before, digits: date, after, value, beats, way }, colour, seconds) {
   const { body } = format, tall = body > 1080;
   ground(pen, format.width, colour.ink);
   const width = format.width - SIDE * 2, columns = Math.round(width / 58.5), cell = width / columns, size = cell * 1.12, row = cell * 1.42;
-  const rows = tall ? 6 : 3;
+  const rows = tall ? 5 : 2;
   // never show more digits than there are before the date
   const shown = Math.min(PI.length, rows * columns - 2, Math.max(0, value - 1 - before.length));
   let y = tall ? 120 : 130;
@@ -52,6 +52,7 @@ export function digits(pen, format, { title, later, point, before, digits: date,
   const heading = fit(pen, title, sans, width, tall ? 96 : 82);
   pen.fillStyle = colour.light;
   pen.font = sans(heading);
-  pen.fillText(title, SIDE, body - 150);
+  pen.fillText(title, SIDE, body - (tall ? 246 : 214));
+  lines(pen, way, SIDE, body - (tall ? 168 : 152), width, tall ? 38 : 32);
   address(pen, format, colour.quiet);
 }

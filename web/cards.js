@@ -1,3 +1,4 @@
+import { citiesFor } from "./cities.js";
 import { FIRST_YEAR, longForm } from "./dates.js";
 import { inOrder, listDays, written } from "./days.js";
 import { beatsOf, SPEED } from "./wave.js";
@@ -16,8 +17,15 @@ function time(position) {
   return minutes < 60 ? `${minutes} min ${seconds % 60} s` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
+/** At one centimetre for each digit: the distance, and two cities about as far apart. The second line may be missing. */
+function wayOf(digits, { say, distance, language }) {
+  const cities = citiesFor(digits);
+  return [say("cardWay", { distance: distance(digits) }), ...(cities ? [say("cardNear", { from: cities[0][language()], to: cities[1][language()] })] : [])];
+}
+
 /** What the pictures say about one birthday. `hit` is its entry in the table, or null if it is missing. */
-export function birthdayCard(buffer, date, hit, { say, number, distance, point }) {
+export function birthdayCard(buffer, date, hit, words) {
+  const { say, number, distance, point } = words;
   const days = listDays(buffer);
   const old = date.year < FIRST_YEAR, marks = old ? [] : [find(days, date)]; // the map begins later
   const digits = longForm(date);
@@ -29,7 +37,7 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
     dated: say("cardDated", { date: `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}` }),
     value: hit.position,
     number,
-    line: say("cardLine", { distance: distance(hit.position) }),
+    way: wayOf(hit.position, words),
     far: say("cardFar"),
     length: distance,
     position: say("cardAt", { position: number(hit.position) }),
@@ -52,7 +60,8 @@ export function birthdayCard(buffer, date, hit, { say, number, distance, point }
 export const inviteCard = (card, { say }) => ({ ...card, title: say("cardInvite") });
 
 /** What they say about two days, as entries of listDays(). Their sound is one date after the other. */
-export function pairCard(buffer, pair, { say, number, distance }) {
+export function pairCard(buffer, pair, words) {
+  const { say, number, distance } = words;
   const [a, b] = inOrder(pair);
   const gap = b.position - a.position;
   const told = (day) => ({ date: written(day), position: number(day.position) });
@@ -65,6 +74,7 @@ export function pairCard(buffer, pair, { say, number, distance }) {
     number,
     who: [say("pairOne", told(a)), say("pairTwo", told(b))],
     order,
+    way: wayOf(gap, words),
     far: say("cardPairFar"),
     length: distance,
     position: order,
